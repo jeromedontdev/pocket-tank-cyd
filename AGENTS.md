@@ -8,6 +8,12 @@ or deployment is published. Update this file when its contracts change.
 
 ## Start or resume here
 
+Current source includes experimental `cyd-st7789-bgr`, `cyd-st7789-m3`,
+`cyd-ili9341`, and `cyd-ili9341-v2` unified profiles for the standard CYD pinout. None has physical validation
+or is in 2.4.6. A two-USB connector count does not prove a panel controller;
+white flashing may also be a reset/power fault. Preserve profile IDs 1 and 2,
+and keep installer, provisioning and save-preserving mismatch checks aligned.
+
 1. Inspect `git status`, recent commits, tags, and the current user request.
    Preserve unrelated work. Never assume an earlier conversation's local files,
    compiler paths, credentials, or test results are available.

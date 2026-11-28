@@ -1,9 +1,9 @@
-# Pocket Tank CYD 2.4.6
+# Pocket Tank CYD 2.4.7
 
 <p align="center"><a href="https://jeromedontdev.github.io/pocket-tank-cyd/"><img src="web/logo.svg" width="320" alt="Pocket Tank CYD: a little aquarium inside a yellow display"></a></p>
 
 A CYD-only fork of [mediacutlet/pocket-tank](https://github.com/mediacutlet/pocket-tank),
-now versioned independently. This source targets **2.4.6**. Stable firmware,
+now versioned independently. This source targets **2.4.7**. Stable firmware,
 update packages and the browser installer are published through GitHub Releases;
 check the latest release and the website's displayed version before installing.
 Originally based on upstream v0.3.8.
@@ -18,6 +18,10 @@ Targets the **ESP32-2432S028 Cheap Yellow Display** and
 4 MB flash, no PSRAM, 320x240 SPI LCD and XPT2046 resistive touch.
 Other boards, model inference/training, audio, battery/PMIC and IMU drivers
 are not included. See [LICENSE](LICENSE) for the original project license.
+Current source also includes **experimental, physically untested** ST7789
+BGR, ST7789 SPI mode 3 and two ILI9341 profiles for standard-pinout 2.8-inch CYDs.
+They first appear in 2.4.7; USB connector count does not identify a panel. See the
+[hardware guide](firmware/CYD.md#supported-board-variants) before using it.
 On the first boot of a firmware image, the device shows the website's aquarium
 logo and then calibrates touch; the existing **Touch Calibration** setting
 remains available for later adjustment.

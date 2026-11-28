@@ -10,7 +10,7 @@ import sys
 import zipfile
 
 from make_sd_update import package
-from board_profiles import BOARDS
+from board_profiles import BOARDS, HARDWARE_PROFILES
 from provision_factory import provision_factory
 
 
@@ -46,7 +46,7 @@ def create_bundle(build, output, version, board="cyd"):
         command.extend((offset, str((build / name).resolve())))
     subprocess.run(command, check=True)
     if board == "unified":
-        for hardware in ("cyd", "elegoo"):
+        for hardware in HARDWARE_PROFILES:
             (output / f"{prefix}-{hardware}-factory.bin").write_bytes(
                 provision_factory(factory.read_bytes(), hardware))
     # These assets are shared by the standalone downloads and the all-in-one ZIP.
@@ -134,19 +134,27 @@ pocket-tank/update.ptu on SD. Updates preserve the saved hardware profile,
 calibration, Wi-Fi, all internal aquariums and collection identity.
 
 NEW BOARD / DELIBERATE RESET ONLY:
-The unified-cyd-factory and unified-elegoo-factory images contain the EXACT
-SAME application but different blank NVS hardware profiles. Choose the actual
+The unified-cyd-factory, unified-elegoo-factory and experimental
+unified-cyd-st7789-bgr-factory, unified-cyd-st7789-m3-factory and
+unified-cyd-ili9341-factory, and unified-cyd-ili9341-v2-factory images contain the EXACT SAME application but
+different blank NVS hardware profiles. Choose the actual
 board. Flash the chosen merged image at 0x0; THIS ERASES EXISTING SAVES.
 The unconfigured pocket-tank-unified-factory.bin waits over USB at 115200 baud
-for hardware cyd or hardware esp32-32e before initializing the display.
+for hardware cyd, hardware cyd-st7789-bgr, hardware cyd-st7789-m3,
+hardware cyd-ili9341, hardware cyd-ili9341-v2 or hardware esp32-32e before initializing the display.
 
 SCREEN-INDEPENDENT RECOVERY at 115200 baud:
 hardware                  query saved profile and image family
 hardware cyd              save aquarium, persist CYD profile and restart
+hardware cyd-st7789-bgr   select experimental ST7789 BGR profile and restart
+hardware cyd-st7789-m3    select experimental ST7789 SPI mode 3 profile and restart
+hardware cyd-ili9341      select experimental ILI9341 profile and restart
+hardware cyd-ili9341-v2   select experimental inverted ILI9341 profile and restart
 hardware esp32-32e        save aquarium, persist ESP32-32E profile and restart
 Calibration is not erased. Do not guess pins or rely on all-zero controller IDs.
 ESP32-32E GPIO34 is battery sensing, not an LDR. Manual brightness works.
-This supports only the two tested ESP32/4 MiB/SPI/XPT2046 boards, not all CYDs.
+The experimental profiles have not been tested on hardware; USB count does not
+identify the controller. Other board families, pinouts and touch chips are unsupported.
 
 Backups/photos/offline updates remain optional SD features. Eight aquariums
 are stored internally. A JSON backup covers the active aquarium/shared state,
@@ -170,6 +178,7 @@ Only install trusted downloads; these images are not publisher-signed.
     instructions += "\n2.4.4 SAVE COMPATIBILITY: unchanged from 2.4.0 (schema 23 / 6476 bytes).\nNo new save fields. The body/marking palette grows from 24 to 96 entries, but\nthe first 24 keep their exact values and indices, so every saved hidden allele\nand inherited colour resolves to the same shade. No migration runs.\n"
     instructions += "\n2.4.5 SAVE COMPATIBILITY: unchanged from 2.4.0 (schema 23 / 6476 bytes).\nNo new save fields. Navigation, Creative casino practice and creature colour\nodds changed; no stored value is reinterpreted and no migration runs.\n"
     instructions += "\n2.4.6 SAVE COMPATIBILITY: unchanged from 2.4.0 (schema 23 / 6476 bytes).\nFirst-boot logo and touch calibration markers are stored in device NVS, not\naquarium saves. A confirmed tank reset re-arms the introduction; no save\nmigration runs. The second board is labeled ESP32-32E; legacy asset names remain.\n"
+    instructions += "\n2.4.7 SAVE COMPATIBILITY: unchanged from 2.4.6 (schema 23 / 6476 bytes).\nThe four new display profiles are experimental and physically untested.\n"
     (output / f"{asset_prefix}INSTALL.txt").write_text(instructions, encoding="utf-8")
     notes = f"""<p align="center"><a href="https://jeromedontdev.github.io/pocket-tank-cyd/"><img src="https://raw.githubusercontent.com/jeromedontdev/pocket-tank-cyd/main/web/logo.svg" width="320" alt="Pocket Tank CYD aquarium logo"></a></p>
 
@@ -181,6 +190,13 @@ The website uses one unified application with an explicit saved hardware profile
 Pocket Tank CYD began as a board port of upstream Pocket Tank v0.3.8. It is
 now **a distinct aquarium game**, retaining and crediting that simulation
 while adding its own modes, shared progression, genetics, stories and games.
+
+### New in 2.4.7: experimental CYD display profiles
+
+- The unified firmware and web flasher offer four additional profiles for standard-pinout ESP32 2.8-inch SPI/XPT2046 CYDs: ST7789 BGR, ST7789 SPI mode 3, ILI9341 and inverted ILI9341.
+- **These profiles have not been tested on physical boards.** A USB-C and micro-USB connector pair does not identify the controller. White flashing can also indicate resets or power trouble. Other chips, pinouts, displays and touch controllers remain unsupported.
+- Existing unified installations can switch profiles over serial after a successful aquarium save. The web updater refuses a saved-profile mismatch; never use a factory image to change profiles on an existing aquarium.
+- Aquarium saves remain schema 23 / 6476 bytes; existing profile IDs and touch calibration are preserved. Back up before updating.
 
 ### New in 2.4.6: first-boot logo and touch calibration
 

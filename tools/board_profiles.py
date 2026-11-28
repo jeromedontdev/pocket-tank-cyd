@@ -21,3 +21,16 @@ BOARDS = {
     "unified": Board("cydesp32profiles", "CYD / ESP32-32E saved hardware profiles",
                      "pocket-tank-unified", "unified-"),
 }
+
+HARDWARE_PROFILES = {
+    "cyd": BOARDS["cyd"],
+    "elegoo": BOARDS["elegoo"],
+    "cyd-st7789-bgr": Board("cydst7789bgr", "CYD ST7789 BGR (experimental)",
+                            "pocket-tank-unified", "cyd-st7789-bgr-"),
+    "cyd-ili9341": Board("cydili9341", "CYD ILI9341 (experimental)",
+                         "pocket-tank-unified", "cyd-ili9341-"),
+    "cyd-ili9341-v2": Board("cydili9341v2", "CYD ILI9341 inverted (experimental)",
+                            "pocket-tank-unified", "cyd-ili9341-v2-"),
+    "cyd-st7789-m3": Board("cydst7789m3", "CYD ST7789 SPI mode 3 (experimental)",
+                           "pocket-tank-unified", "cyd-st7789-m3-"),
+}

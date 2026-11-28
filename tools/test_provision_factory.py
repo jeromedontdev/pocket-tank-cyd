@@ -17,7 +17,7 @@ class ProfileFactoryTests(unittest.TestCase):
     def test_only_blank_nvs_differs_app_is_identical(self):
         factory = bytearray(b"\xff" * 0x22000)
         factory[0x20120:0x20140] = BOARDS["unified"].marker
-        for hardware, profile_id in (("cyd", 1), ("elegoo", 2)):
+        for hardware, profile_id in (("cyd", 1), ("elegoo", 2), ("cyd-st7789-bgr", 3), ("cyd-ili9341", 4), ("cyd-st7789-m3", 5), ("cyd-ili9341-v2", 6)):
             def generate(command, check):
                 self.assertTrue(check)
                 self.assertIn("esp_idf_nvs_partition_gen", command)

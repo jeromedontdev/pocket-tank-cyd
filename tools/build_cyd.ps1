@@ -16,7 +16,7 @@
 # the OTA selection survive. Never assume ota_0 (0x20000) versus ota_1
 # (0x200000) by hand.
 #
-# -Board unified additionally requires -HardwareProfile cyd|elegoo and a new
+# -Board unified additionally requires an explicit -HardwareProfile and a new
 # -Backup file, and delegates to flash_unified.py, which takes a full 4 MiB dump
 # and verifies readback. There is no migration bypass and no explicit-slot
 # shortcut for unified images.
@@ -31,7 +31,7 @@ param(
     [string]$Port = 'COM4',
     [switch]$Flash,
     [switch]$AllowBoardMigration,
-    [ValidateSet('cyd', 'elegoo')]
+    [ValidateSet('cyd', 'elegoo', 'cyd-st7789-bgr', 'cyd-ili9341', 'cyd-st7789-m3', 'cyd-ili9341-v2')]
     [string]$HardwareProfile,
     [string]$Backup,
     [ValidateSet('auto', 'ota_0', 'ota_1')]
@@ -41,7 +41,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $env:IDF_PATH) { throw 'Run this script from an ESP-IDF PowerShell terminal.' }
 if ($Board -eq 'unified' -and $Flash -and
     (-not $HardwareProfile -or -not $Backup -or $AppSlot -ne 'auto' -or $AllowBoardMigration)) {
-    throw 'Unified flashing requires -HardwareProfile cyd|elegoo and -Backup NEW_FILE. Slot detection and family validation are mandatory; no migration bypass or explicit slot is accepted.'
+    throw 'Unified flashing requires an explicit -HardwareProfile and -Backup NEW_FILE. Slot detection and family validation are mandatory; no migration bypass or explicit slot is accepted.'
 }
 $backupPath = if ($Backup) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Backup) }
 $firmware = Join-Path (Split-Path $PSScriptRoot -Parent) 'firmware'

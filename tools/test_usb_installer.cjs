@@ -72,6 +72,38 @@ async function main() {
       finishFactoryLoad();
       await page.waitForFunction(() => document.querySelector("#status").textContent.includes("for ESP32-32E"));
       assert.equal(await page.locator("esp-web-install-button").getAttribute("manifest"), "./elegoo-manifest.json");
+      if (fs.existsSync(path.join(root, "cyd-st7789-bgr-manifest.json"))) {
+        await page.locator("#board").selectOption("cydst7789bgr");
+        await page.waitForFunction(() => document.querySelector("#status").textContent.includes("ST7789 BGR"));
+        assert.equal(await page.locator("esp-web-install-button").getAttribute("manifest"), "./cyd-st7789-bgr-manifest.json");
+        await page.locator("#board").selectOption("elegoo28");
+        await page.waitForFunction(() => document.querySelector("#status").textContent.includes("for ESP32-32E") &&
+          !document.querySelector("#board").disabled);
+      }
+      if (fs.existsSync(path.join(root, "cyd-ili9341-manifest.json"))) {
+        await page.locator("#board").selectOption("cydili9341");
+        await page.waitForFunction(() => document.querySelector("#status").textContent.includes("CYD ILI9341"));
+        assert.equal(await page.locator("esp-web-install-button").getAttribute("manifest"), "./cyd-ili9341-manifest.json");
+        await page.locator("#board").selectOption("elegoo28");
+        await page.waitForFunction(() => document.querySelector("#status").textContent.includes("for ESP32-32E") &&
+          !document.querySelector("#board").disabled);
+      }
+      if (fs.existsSync(path.join(root, "cyd-st7789-m3-manifest.json"))) {
+        await page.locator("#board").selectOption("cydst7789m3");
+        await page.waitForFunction(() => document.querySelector("#status").textContent.includes("SPI mode 3"));
+        assert.equal(await page.locator("esp-web-install-button").getAttribute("manifest"), "./cyd-st7789-m3-manifest.json");
+        await page.locator("#board").selectOption("elegoo28");
+        await page.waitForFunction(() => document.querySelector("#status").textContent.includes("for ESP32-32E") &&
+          !document.querySelector("#board").disabled);
+      }
+      if (fs.existsSync(path.join(root, "cyd-ili9341-v2-manifest.json"))) {
+        await page.locator("#board").selectOption("cydili9341v2");
+        await page.waitForFunction(() => document.querySelector("#status").textContent.includes("CYD ILI9341 inverted"));
+        assert.equal(await page.locator("esp-web-install-button").getAttribute("manifest"), "./cyd-ili9341-v2-manifest.json");
+        await page.locator("#board").selectOption("elegoo28");
+        await page.waitForFunction(() => document.querySelector("#status").textContent.includes("for ESP32-32E") &&
+          !document.querySelector("#board").disabled);
+      }
       await page.locator("#acknowledge").check();
       assert.equal(await page.locator("esp-web-install-button").isVisible(), true);
       assert.equal(await page.locator("#board").isDisabled(), true);

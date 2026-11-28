@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://jeromedontdev.github.io/pocket-tank-cyd/"><img src="../web/logo.svg" width="320" alt="Pocket Tank CYD aquarium logo"></a></p>
 
-**An illustrated tour of Pocket Tank CYD 2.4.6**
+**An illustrated tour of Pocket Tank CYD 2.4.7**
 
 **Latest source:** Main menu is Fish, Tank, Market, Games, **Casino**, Help;
 Settings moved to a cog in the bottom-right corner. Main > Fish is a Fish hub
@@ -479,6 +479,8 @@ directions as the previously working calibration; saved calibrations are unchang
 
 **2.3.6 board support:** the website installer uses one shared application for
 the original CYD and ESP32-32E 2.8-inch ILI9341V, with saved hardware profiles.
+Current source also has physically untested experimental ST7789 BGR, ST7789 SPI mode 3 and ILI9341
+profiles; they first appear in 2.4.7. USB connector count does not identify a panel.
 Both boards are supported, but their displays cannot be reliably autodetected.
 The installer requires an explicit CYD or ESP32-32E choice, with no default.
 The board retains that profile across reboots and updates; later web updates

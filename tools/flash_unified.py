@@ -8,7 +8,7 @@ import sys
 import tempfile
 import time
 
-from board_profiles import BOARDS
+from board_profiles import BOARDS, HARDWARE_PROFILES
 
 SLOT_SIZE = 0x1e0000
 SLOTS = {"ota_0": 0x20000, "ota_1": 0x200000}
@@ -61,7 +61,10 @@ def validate_backup(data, slot, hardware):
     if (seen and not records) or slot != f"ota_{selected}":
         raise ValueError("OTA metadata disagrees with running slot; no flash written")
     marker = data[SLOTS[slot] + 0x120:SLOTS[slot] + 0x140]
-    if marker not in (BOARDS[hardware].marker, BOARDS["unified"].marker):
+    allowed = [BOARDS["unified"].marker]
+    if hardware in ("cyd", "elegoo"):
+        allowed.append(BOARDS[hardware].marker)
+    if marker not in allowed:
         raise ValueError("Installed family differs from selected hardware; no flash written")
     return marker
 
@@ -69,7 +72,7 @@ def validate_backup(data, slot, hardware):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True)
-    parser.add_argument("--hardware", choices=("cyd", "elegoo"), required=True)
+    parser.add_argument("--hardware", choices=tuple(HARDWARE_PROFILES), required=True)
     parser.add_argument("--image", type=Path, required=True)
     parser.add_argument("--backup", type=Path, required=True)
     # Some boards drop bytes on the 460800 read; a slower rate is still a full,
@@ -114,7 +117,7 @@ def main():
         subprocess.run([sys.executable, "-m", "esptool", "--chip", "esp32",
                         "--port", args.port, "--baud", str(args.baud), *map(str, parameters)], check=True)
 
-    hardware = BOARDS[args.hardware].identity
+    hardware = HARDWARE_PROFILES[args.hardware].identity
     with connect() as port:
         read(port, 1)
         slot = detect_slot(command(port, "ota"))

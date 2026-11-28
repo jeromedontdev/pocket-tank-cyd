@@ -2199,6 +2199,44 @@ were verified after the benchmark.
 
 ## Supported board variants
 
+Current source adds experimental `cyd-st7789-bgr`, `cyd-st7789-m3`,
+`cyd-ili9341` and `cyd-ili9341-v2` unified profiles, first included in 2.4.7.
+The BGR profile retains the existing CYD ST7789-style
+initialization, pinout and touch defaults but selects BGR color order. It has
+not been tested on the reported board or any physical device. The mode-3
+profile uses the ESP-IDF ST7789 driver, RGB, 24 MHz and SPI mode 3 as documented in the
+[Rv3 board definition](https://github.com/rzeldent/platformio-espressif32-sunton/blob/main/esp32-2432S028Rv3.json),
+without custom power/gamma commands. The ILI9341 profile uses
+the driver's default ILI9341 initialization, mirrored columns and BGR order with CYD pins and touch defaults,
+also without physical testing. The inverted ILI9341 profile uses the same
+driver initialization and enables color inversion; it does not reproduce the
+custom power/gamma sequence in the
+[Rv2 board definition](https://github.com/rzeldent/platformio-espressif32-sunton/blob/main/esp32-2432S028Rv2.json)
+and has not been verified on that board.
+A two-USB board
+may instead use an ILI9341 or require a different inversion setting; connector
+count is not controller detection. Only use this profile for the standard
+ESP32 4 MB, 240x320 SPI/XPT2046 CYD pinout. Other displays, touch controllers
+and ESP32 families are not supported. See the community
+[CYD2USB setup](https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/main/DisplayConfig/CYD2USB/User_Setup.h)
+and [hardware observations](https://github.com/ShanukJ/cyd-starlink/blob/main/docs/hardware/esp32-2432s028-st7789.md).
+Existing unified installations can change profiles via `hardware cyd-st7789-bgr`,
+`hardware cyd-st7789-m3`, `hardware cyd-ili9341` or `hardware cyd-ili9341-v2`
+over serial after a successful aquarium save; `hardware cyd` switches back.
+Back up first. Profile changes preserve calibration and reboot; do not use a
+factory installation for an existing aquarium. The website update refuses a
+profile mismatch rather than changing the profile. To migrate an existing CYD
+installation, back up first and use its current CYD selection to install a
+unified release that contains these profiles. Then connect at 115200 baud and
+send the desired `hardware` command above; the command saves the aquarium before
+switching and rebooting. For later website updates, select the newly saved
+profile. If the running firmware cannot answer serial commands, this route
+cannot establish a safe update or profile switch; do not factory-reset to
+recover saves. For repeated white flashes,
+capture the 115200-baud serial boot log and check for repeated reset, brownout
+or crash messages: a color-order setting cannot repair a reboot loop or a
+power problem.
+
 User-facing choices are **CYD** and **ESP32-32E**. The build selector and
 published legacy asset names still use `elegoo` for compatibility.
 
@@ -2206,7 +2244,7 @@ published legacy asset names still use `elegoo` for compatibility.
 |---|---|---|---|---|
 | `cyd` (default) | `cyd2432s028` | Existing CYD custom ST7789-style sequence | 4 | LDR |
 | `elegoo` (ESP32-32E) | `elegoo28` | ILI9341V power/gamma sequence, BGR | 22 | Battery sensing, never read as light |
-| `unified` | `cydesp32profiles` | Saved `cyd` or `elegoo` runtime profile | Profile-specific | Profile-specific |
+| `unified` | `cydesp32profiles` | Saved `cyd`, `elegoo`, or experimental ST7789/ILI9341 runtime profile | Profile-specific | Profile-specific |
 
 On the first normal boot of a firmware image, the device shows the same
 aquarium-logo artwork used by the website, then enters five-point touch

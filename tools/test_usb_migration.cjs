@@ -22,14 +22,24 @@ async function main() {
   try {
     browser = await chromium.launch({ headless: true,
       ...(process.argv.includes("--edge") ? { channel: "msedge" } : {}) });
-    for (const hardware of ["cyd2432s028", "elegoo28"]) {
-      for (const source of ["legacy", "unified", "wrong-profile", "pending"]) {
+    const hardwareProfiles = ["cyd2432s028", "elegoo28"];
+    if (fs.existsSync(path.join(root, "cyd-st7789-bgr-update.json"))) hardwareProfiles.push("cydst7789bgr");
+    if (fs.existsSync(path.join(root, "cyd-ili9341-update.json"))) hardwareProfiles.push("cydili9341");
+    if (fs.existsSync(path.join(root, "cyd-ili9341-v2-update.json"))) hardwareProfiles.push("cydili9341v2");
+    if (fs.existsSync(path.join(root, "cyd-st7789-m3-update.json"))) hardwareProfiles.push("cydst7789m3");
+    for (const hardware of hardwareProfiles) {
+      for (const source of ["cydst7789bgr", "cydili9341", "cydili9341v2", "cydst7789m3"].includes(hardware) ?
+        ["unified", "wrong-profile", "pending"] : ["legacy", "unified", "wrong-profile", "pending"]) {
         const context = await browser.newContext();
         const page = await context.newPage();
         const errors = [];
         page.on("pageerror", error => errors.push(error.message));
         const update = JSON.parse(fs.readFileSync(path.join(root,
-          hardware === "elegoo28" ? "elegoo-update.json" : "update.json")));
+          hardware === "elegoo28" ? "elegoo-update.json" :
+          hardware === "cydst7789bgr" ? "cyd-st7789-bgr-update.json" :
+          hardware === "cydst7789m3" ? "cyd-st7789-m3-update.json" :
+          hardware === "cydili9341v2" ? "cyd-ili9341-v2-update.json" :
+          hardware === "cydili9341" ? "cyd-ili9341-update.json" : "update.json")));
         assert.equal(update.board, "cydesp32profiles");
         await page.addInitScript(({ hardware, source, update }) => {
           const other = hardware === "elegoo28" ? "cyd2432s028" : "elegoo28";

@@ -138,7 +138,7 @@ async function confirmProfile(port, hardware) {
         const writer = port.writable.getWriter();
         try {
           await writer.write(new TextEncoder().encode(needsProfile ?
-            `hardware ${hardware === "elegoo28" ? "esp32-32e" : "cyd"}\n` : "\nhardware\n"));
+            `hardware ${hardware === "elegoo28" ? "esp32-32e" : hardware === "cydst7789bgr" ? "cyd-st7789-bgr" : hardware === "cydst7789m3" ? "cyd-st7789-m3" : hardware === "cydili9341" ? "cyd-ili9341" : hardware === "cydili9341v2" ? "cyd-ili9341-v2" : "cyd"}\n` : "\nhardware\n"));
         } finally { writer.releaseLock(); }
         if (needsProfile) sent = true;
         nextQuery = Date.now() + 1500;
@@ -150,7 +150,7 @@ async function confirmProfile(port, hardware) {
       }
       await pause(50);
     }
-    throw new Error("Profile setup was not confirmed. Reconnect at 115200 baud and send hardware cyd or hardware esp32-32e for the actual board.");
+    throw new Error("Profile setup was not confirmed. Reconnect at 115200 baud and select the actual profile with the hardware command.");
   } finally {
     closing = true;
     await reader.cancel().catch(() => {});

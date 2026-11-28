@@ -84,7 +84,7 @@ export async function runTests() {
   await verifyApp(elegoo, elegooManifest);
   const unified = image.slice();
   unified.set(boardMarker("cydesp32profiles"), 0x120);
-  for (const hardware of ["cyd2432s028", "elegoo28"]) {
+  for (const hardware of ["cyd2432s028", "elegoo28", "cydst7789bgr", "cydili9341", "cydili9341v2", "cydst7789m3"]) {
     const shared = { ...manifest, board: "cydesp32profiles", hardware,
       app: "pocket-tank-unified-app.bin",
       sha256: hex(await crypto.subtle.digest("SHA-256", unified)) };
@@ -93,7 +93,11 @@ export async function runTests() {
     const profile = `I (1234) director: hardware profile ${hardware} | image cydesp32profiles\n`;
     const boot = banner("1.0.0", "cydesp32profiles") + ota();
     assert(identifyForHardware(boot + profile, "1.0.1", hardware).board === "cydesp32profiles");
-    assert(identifyForHardware(banner("1.0.0", hardware) + ota(), "1.0.1", hardware).board === hardware);
+    if (["cyd2432s028", "elegoo28"].includes(hardware)) {
+      assert(identifyForHardware(banner("1.0.0", hardware) + ota(), "1.0.1", hardware).board === hardware);
+    } else {
+      refuses(() => identifyForHardware(banner("1.0.0", hardware) + ota(), "1.0.1", hardware));
+    }
     refuses(() => identifyForHardware(boot, "1.0.1", hardware));
     refuses(() => identifyForHardware(boot + profile, "1.0.1",
       hardware === "elegoo28" ? "cyd2432s028" : "elegoo28"));

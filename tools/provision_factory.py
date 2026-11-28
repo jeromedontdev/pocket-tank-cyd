@@ -6,7 +6,8 @@ import tempfile
 
 from board_profiles import BOARDS
 
-PROFILES = {"cyd": 1, "elegoo": 2}
+PROFILES = {"cyd": 1, "elegoo": 2, "cyd-st7789-bgr": 3, "cyd-ili9341": 4,
+            "cyd-st7789-m3": 5, "cyd-ili9341-v2": 6}
 
 
 def provision_factory(factory, board):

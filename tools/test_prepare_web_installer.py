@@ -16,7 +16,7 @@ import unittest
 import uuid
 
 from prepare_web_installer import APP, BOARD_MARKER, FACTORY, FEATURE_IMAGES, SLOT_SIZE, stage_site
-from board_profiles import BOARDS
+from board_profiles import BOARDS, HARDWARE_PROFILES
 
 
 class WebInstallerTests(unittest.TestCase):
@@ -177,13 +177,19 @@ class WebInstallerTests(unittest.TestCase):
         shared[0x120:0x140] = BOARDS["unified"].marker
         factory = bytearray(0x20000) + shared
         factories = {}
-        for hardware in ("cyd", "elegoo"):
+        for hardware in ("cyd", "elegoo", "cyd-st7789-bgr", "cyd-ili9341", "cyd-st7789-m3", "cyd-ili9341-v2"):
             factories[hardware] = bytearray(factory)
-            factories[hardware][0x9000] = 1 if hardware == "cyd" else 2
+            factories[hardware][0x9000] = {"cyd": 1, "elegoo": 2, "cyd-st7789-bgr": 3, "cyd-ili9341": 4, "cyd-st7789-m3": 5, "cyd-ili9341-v2": 6}[hardware]
         assets = {"pocket-tank-unified-app.bin": shared,
                   "pocket-tank-unified-factory.bin": factory,
                   **{f"pocket-tank-unified-{key}-factory.bin": value for key, value in factories.items()}}
         sums = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in assets.items())
+        incomplete = dict(factories)
+        incomplete.pop("cyd-ili9341-v2")
+        with self.assertRaisesRegex(ValueError, "all hardware profile factories"):
+            stage_site(self.source, self.root / "site", "2.4.7", self.image, self.checksums(), self.app,
+                       unified=(factory, sums, shared, incomplete))
+        self.assertFalse((self.root / "site").exists())
         stage_site(self.source, self.root / "site", "2.3.6", self.image, self.checksums(), self.app,
                    unified=(factory, sums, shared, factories))
         output = self.root / "site"
@@ -195,10 +201,16 @@ class WebInstallerTests(unittest.TestCase):
         self.assertEqual(a["hardware"], "cyd2432s028")
         self.assertEqual(b["hardware"], "elegoo28")
         self.assertEqual((output / a["app"]).read_bytes(), shared)
-        for hardware, prefix in (("cyd", ""), ("elegoo", "elegoo-")):
+        for hardware, prefix in (("cyd", ""), ("elegoo", "elegoo-"),
+                                 ("cyd-st7789-bgr", "cyd-st7789-bgr-"),
+                                 ("cyd-ili9341", "cyd-ili9341-"),
+                                 ("cyd-ili9341-v2", "cyd-ili9341-v2-"),
+                                 ("cyd-st7789-m3", "cyd-st7789-m3-")):
             manifest = json.loads((output / f"{prefix}manifest.json").read_text())
             self.assertEqual(manifest["builds"][0]["parts"][0]["path"],
                              f"pocket-tank-unified-{hardware}-factory.bin")
+            self.assertEqual(json.loads((output / f"{prefix}update.json").read_text())["hardware"],
+                             HARDWARE_PROFILES[hardware].identity)
 
     def test_factory_app_must_match(self):
         self.app[0x150] = 42

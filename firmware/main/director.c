@@ -245,9 +245,13 @@ static void run(tank_t *t, char *line) {
             return;
         }
         unsigned id = argc == 2 && !strcmp(argv[1], "cyd") ? BOARD_HARDWARE_CYD :
+                      argc == 2 && !strcmp(argv[1], "cyd-st7789-bgr") ? BOARD_HARDWARE_CYD_ST7789_BGR :
+                      argc == 2 && !strcmp(argv[1], "cyd-ili9341") ? BOARD_HARDWARE_CYD_ILI9341 :
+                      argc == 2 && !strcmp(argv[1], "cyd-ili9341-v2") ? BOARD_HARDWARE_CYD_ILI9341_V2 :
+                      argc == 2 && !strcmp(argv[1], "cyd-st7789-m3") ? BOARD_HARDWARE_CYD_ST7789_MODE3 :
                       argc == 2 && (!strcmp(argv[1], "esp32-32e") || !strcmp(argv[1], "elegoo")) ?
                           BOARD_HARDWARE_ELEGOO : 0;
-        if (!id) { ESP_LOGE(TAG, "use hardware [cyd|esp32-32e]"); return; }
+        if (!id) { ESP_LOGE(TAG, "use hardware [cyd|cyd-st7789-bgr|cyd-st7789-m3|cyd-ili9341|cyd-ili9341-v2|esp32-32e]"); return; }
         if (!t) { ESP_LOGE(TAG, "profile changes unavailable during network update/setup"); return; }
         if (!progression_save(t)) { ESP_LOGE(TAG, "profile change canceled: aquarium save failed"); return; }
         if (!board_hardware_save(id)) return;

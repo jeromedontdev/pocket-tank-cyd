@@ -41,7 +41,7 @@ static bool provision_profile(uint8_t *id) {
     char line[64];
     unsigned used = 0;
     bool overflow = false;
-    ESP_LOGW(TAG, "profile required: send 'hardware cyd' or 'hardware esp32-32e' over USB serial");
+    ESP_LOGW(TAG, "profile required: send hardware cyd, cyd-st7789-bgr, cyd-st7789-m3, cyd-ili9341, cyd-ili9341-v2 or esp32-32e");
     for (;;) {
         int c = getchar();
         if (c == EOF) {
@@ -59,12 +59,20 @@ static bool provision_profile(uint8_t *id) {
         const board_hardware_t *profile = NULL;
         if (!overflow && !strcmp(line, "hardware cyd"))
             profile = board_hardware_lookup(BOARD_HARDWARE_CYD);
+        if (!overflow && !strcmp(line, "hardware cyd-st7789-bgr"))
+            profile = board_hardware_lookup(BOARD_HARDWARE_CYD_ST7789_BGR);
+        if (!overflow && !strcmp(line, "hardware cyd-ili9341"))
+            profile = board_hardware_lookup(BOARD_HARDWARE_CYD_ILI9341);
+        if (!overflow && !strcmp(line, "hardware cyd-ili9341-v2"))
+            profile = board_hardware_lookup(BOARD_HARDWARE_CYD_ILI9341_V2);
+        if (!overflow && !strcmp(line, "hardware cyd-st7789-m3"))
+            profile = board_hardware_lookup(BOARD_HARDWARE_CYD_ST7789_MODE3);
         if (!overflow && (!strcmp(line, "hardware esp32-32e") || !strcmp(line, "hardware elegoo")))
             profile = board_hardware_lookup(BOARD_HARDWARE_ELEGOO);
         used = 0;
         overflow = false;
         if (!profile) {
-            ESP_LOGE(TAG, "invalid profile command; use 'hardware cyd' or 'hardware esp32-32e'");
+            ESP_LOGE(TAG, "invalid profile command; select cyd, cyd-st7789-bgr, cyd-st7789-m3, cyd-ili9341, cyd-ili9341-v2 or esp32-32e");
             continue;
         }
         if (!board_hardware_save(profile->id)) continue;

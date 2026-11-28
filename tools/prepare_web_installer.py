@@ -7,7 +7,7 @@ import shutil
 import urllib.request
 
 from package_cyd_release import release_version
-from board_profiles import BOARDS
+from board_profiles import BOARDS, HARDWARE_PROFILES
 
 REPOSITORY = "jeromedontdev/pocket-tank-cyd"
 FACTORY = "pocket-tank-cyd-factory.bin"
@@ -45,6 +45,9 @@ def validate_images(profile, image, checksums, app):
 
 def stage_site(source, output, version, image, checksums, app, elegoo=None, unified=None):
     version = release_version(version)
+    if tuple(map(int, version.split("."))) >= (2, 4, 7):
+        if unified is None or set(unified[3]) != set(HARDWARE_PROFILES):
+            raise ValueError("Release requires all hardware profile factories")
     images = [(BOARDS["cyd"], image, checksums, app)]
     if elegoo is not None:
         images.append((BOARDS["elegoo"], *elegoo))
@@ -54,13 +57,17 @@ def stage_site(source, output, version, image, checksums, app, elegoo=None, unif
         factory, sums, application, profile_factories = unified
         validate_images(BOARDS["unified"], factory, sums, application)
         expected = dict(line.split("  ", 1)[::-1] for line in sums.splitlines() if line)
-        for hardware in ("cyd", "elegoo"):
+        for hardware in profile_factories:
+            if hardware not in HARDWARE_PROFILES:
+                raise ValueError("Unknown profile factory")
             name = f"pocket-tank-unified-{hardware}-factory.bin"
             data = profile_factories[hardware]
             if (hashlib.sha256(data).hexdigest() != expected.get(name) or
                     data[:0x9000] != factory[:0x9000] or
                     data[0xf000:] != factory[0xf000:]):
                 raise ValueError("Profile factory differs outside NVS or fails checksum")
+        if not {"cyd", "elegoo"} <= profile_factories.keys():
+            raise ValueError("Missing supported profile factory")
         images.append((BOARDS["unified"], factory, sums, application))
     shutil.copytree(source, output)
     media = output / "media"
@@ -87,8 +94,8 @@ def stage_site(source, output, version, image, checksums, app, elegoo=None, unif
         }
         (output / f"{profile.asset_prefix}update.json").write_text(json.dumps(update, indent=2) + "\n", encoding="utf-8")
     if unified is not None:
-        for hardware in ("cyd", "elegoo"):
-            profile = BOARDS[hardware]
+        for hardware in profile_factories:
+            profile = HARDWARE_PROFILES[hardware]
             factory_name = f"pocket-tank-unified-{hardware}-factory.bin"
             (output / factory_name).write_bytes(profile_factories[hardware])
             manifest = {
@@ -124,7 +131,8 @@ def main():
                             read("unified", "unified-SHA256SUMS.txt").decode(),
                             read("unified", "pocket-tank-unified-app.bin"),
                             {hardware: read("unified", f"pocket-tank-unified-{hardware}-factory.bin")
-                             for hardware in ("cyd", "elegoo")}))
+                             for hardware in HARDWARE_PROFILES
+                             if (args.bundles / "unified" / f"pocket-tank-unified-{hardware}-factory.bin").exists()}))
         return
     def fetch(url):
         request = urllib.request.Request(url, headers={"User-Agent": "Pocket-Tank-CYD-installer"})
@@ -142,7 +150,8 @@ def main():
                    fetch(assets["unified-SHA256SUMS.txt"]).decode("utf-8"),
                    fetch(assets["pocket-tank-unified-app.bin"]),
                    {hardware: fetch(assets[f"pocket-tank-unified-{hardware}-factory.bin"])
-                    for hardware in ("cyd", "elegoo")})
+                    for hardware in HARDWARE_PROFILES
+                    if f"pocket-tank-unified-{hardware}-factory.bin" in assets})
     stage_site(root / "web", args.out, release["tag_name"],
                fetch(assets[FACTORY]), fetch(assets["SHA256SUMS.txt"]).decode("utf-8"),
                fetch(assets[APP]),

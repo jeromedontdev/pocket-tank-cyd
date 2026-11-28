@@ -3,6 +3,7 @@ import { boardProfile, boardMarker } from "./board-profiles.mjs";
 export const SLOT_SIZE = 0x1e0000;
 const SLOTS = Object.freeze({ ota_0: 0x20000, ota_1: 0x200000 });
 export const BOARD_MARKER = boardMarker("cyd2432s028");
+const HARDWARE = ["cyd2432s028", "elegoo28", "cydst7789bgr", "cydili9341", "cydili9341v2", "cydst7789m3"];
 
 function versionParts(version) {
   if (typeof version !== "string" || !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version)) {
@@ -55,8 +56,11 @@ export function identifyFirmware(text, targetVersion, board = "cyd2432s028") {
 }
 
 export function identifyForHardware(text, targetVersion, hardware) {
-  if (!["cyd2432s028", "elegoo28"].includes(hardware)) throw new Error("Unsupported hardware profile.");
+  if (!HARDWARE.includes(hardware)) throw new Error("Unsupported hardware profile.");
   if (!cleanLines(text).some(line => line.includes("for cydesp32profiles boot"))) {
+    if (!["cyd2432s028", "elegoo28"].includes(hardware)) {
+      throw new Error("Experimental profiles require an already-configured unified installation. No flash was written.");
+    }
     return { ...identifyFirmware(text, targetVersion, hardware), board: hardware };
   }
   const identity = identifyFirmware(text, targetVersion, "cydesp32profiles");
@@ -72,9 +76,9 @@ export function validateManifest(manifest, board = manifest?.board) {
   boardProfile(board);
   const profile = boardProfile(manifest?.board);
   const unified = manifest?.board === "cydesp32profiles" && manifest.hardware === board &&
-    ["cyd2432s028", "elegoo28"].includes(board);
+    HARDWARE.includes(board);
   if (!manifest || manifest.format !== 1 || (!unified && manifest.board !== board) ||
-      (manifest.hardware !== undefined && (!["cyd2432s028", "elegoo28"].includes(manifest.hardware) ||
+      (manifest.hardware !== undefined && (!HARDWARE.includes(manifest.hardware) ||
         (board !== manifest.board && manifest.hardware !== board))) ||
       manifest.app !== profile.app ||
       !Number.isInteger(manifest.size) || manifest.size < 0x140 || manifest.size > SLOT_SIZE ||

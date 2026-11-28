@@ -10,6 +10,7 @@
 #include "esp_lcd_ili9341.h"
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_ops.h"
+#include "esp_lcd_panel_vendor.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_crc.h"
@@ -141,16 +142,17 @@ bool display_port_init(void) {
         return false;
     }
 
+    const board_hardware_t *hardware = board_hardware_current();
     esp_lcd_panel_io_handle_t io;
     s_flush_done = xSemaphoreCreateBinary();
     if (!s_flush_done) return false;
     esp_lcd_panel_io_spi_config_t io_cfg = {
         .dc_gpio_num = CYD_PIN_LCD_DC,
         .cs_gpio_num = CYD_PIN_LCD_CS,
-        .pclk_hz = 40000000,
+        .pclk_hz = board_hardware_panel_24mhz(hardware) ? 24000000 : 40000000,
         .lcd_cmd_bits = 8,
         .lcd_param_bits = 8,
-        .spi_mode = 0,
+        .spi_mode = board_hardware_panel_mode3(hardware) ? 3 : 0,
         .trans_queue_depth = 10,
         .on_color_trans_done = on_color_trans_done,
     };
@@ -160,26 +162,36 @@ bool display_port_init(void) {
         .init_cmds = cyd_init_commands,
         .init_cmds_size = sizeof(cyd_init_commands) / sizeof(cyd_init_commands[0]),
     };
-    const board_hardware_t *hardware = board_hardware_current();
-    if (hardware->id == BOARD_HARDWARE_ELEGOO) {
+    bool ili9341 = board_hardware_uses_ili9341(hardware);
+    if (ili9341) {
         vendor_cfg.init_cmds = elegoo_init_commands;
         vendor_cfg.init_cmds_size = sizeof(elegoo_init_commands) / sizeof(elegoo_init_commands[0]);
     }
+    if (hardware->id == BOARD_HARDWARE_CYD_ILI9341 ||
+        hardware->id == BOARD_HARDWARE_CYD_ILI9341_V2) {
+        vendor_cfg.init_cmds = NULL;
+        vendor_cfg.init_cmds_size = 0;
+    }
     esp_lcd_panel_dev_config_t panel_cfg = {
         .reset_gpio_num = CYD_PIN_LCD_RST,
-        .rgb_ele_order = hardware->id == BOARD_HARDWARE_ELEGOO ?
+        .rgb_ele_order = board_hardware_panel_bgr(hardware) ?
                          LCD_RGB_ELEMENT_ORDER_BGR : LCD_RGB_ELEMENT_ORDER_RGB,
         .bits_per_pixel = 16,
         .vendor_config = &vendor_cfg,
     };
-    ESP_ERROR_CHECK(esp_lcd_new_panel_ili9341(io, &panel_cfg, &s_panel));
+    if (board_hardware_panel_mode3(hardware)) {
+        panel_cfg.vendor_config = NULL;
+        ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(io, &panel_cfg, &s_panel));
+    } else {
+        ESP_ERROR_CHECK(esp_lcd_new_panel_ili9341(io, &panel_cfg, &s_panel));
+    }
     ESP_ERROR_CHECK(esp_lcd_panel_reset(s_panel));
     ESP_ERROR_CHECK(esp_lcd_panel_init(s_panel));
-    if (hardware->id == BOARD_HARDWARE_CYD) {
+    if (!ili9341) {
         ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(io, 0x38, NULL, 0));
         ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(io, 0x13, NULL, 0));
     }
-    ESP_ERROR_CHECK(esp_lcd_panel_invert_color(s_panel, false));
+    ESP_ERROR_CHECK(esp_lcd_panel_invert_color(s_panel, hardware->id == BOARD_HARDWARE_CYD_ILI9341_V2));
     ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(s_panel, false));
     ESP_ERROR_CHECK(esp_lcd_panel_mirror(s_panel, hardware->panel_mirror_columns, false));
     ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(s_panel, true));
