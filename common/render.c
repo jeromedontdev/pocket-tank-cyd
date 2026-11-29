@@ -9847,7 +9847,9 @@ static int g_clock_page;
 static int g_settings_section;
 bool render_settings_animated(void) { return g_clock_settings || g_clock_weather; }
 static render_device_t g_device = {0, 1, 1, -1, SCENE_BALANCED};
+static bool g_display_rotated;
 void render_set_device(const render_device_t *d) { g_device = *d; }
+void render_set_rotation(bool rotated) { g_display_rotated = rotated; }
 bool render_simple_scene(void) { return g_device.scene_detail == SCENE_SIMPLE; }
 int render_scene_detail(void) { return g_device.scene_detail; }
 void render_tank_emblem(uint16_t *fb, int stride, int x, int y, unsigned emblem) {
@@ -10008,6 +10010,10 @@ void render_settings(const tank_t *t, uint16_t *fb, int stride, int bright_pct) 
     char bright_label[24];
     snprintf(bright_label, sizeof bright_label, "BRIGHTNESS %d%%", bright_pct);
     draw_text(&c, SET_LABEL_X, SET_ROW1_Y - 8, 2, MSP_TEAL, bright_label);
+    char room[40];
+    if (g_device.room_pct < 0) snprintf(room, sizeof room, "LIGHT: NO SENSOR");
+    else snprintf(room, sizeof room, "LIGHT: %d%%", g_device.room_pct);
+    draw_text(&c, 240, SET_ROW1_Y - 8, 1, MSP_TEAL, room);
     int knob = SET_SLIDER_X + (bright_pct - 10) * SET_SLIDER_W / 90;
     rect_fill(&c, SET_SLIDER_X, SET_SLIDER_Y - 3, SET_SLIDER_W, 6, MSP_DIM);
     rect_fill(&c, SET_SLIDER_X, SET_SLIDER_Y - 3, knob - SET_SLIDER_X, 6, MSP_TEAL);
@@ -10023,10 +10029,8 @@ void render_settings(const tank_t *t, uint16_t *fb, int stride, int bright_pct) 
            board_hardware_current()->has_ldr ? room_names[g_device.room_mode % 3] :
            "ROOM LIGHT: UNAVAILABLE", 2);
     button(&c, 32, 252, 384, 36, 0x1c2f36, MSP_TEAL, led_names[g_device.led_mode % 3], 2);
-    char room[40];
-    if (g_device.room_pct < 0) snprintf(room, sizeof room, "ROOM SENSOR: NOT FOUND");
-    else snprintf(room, sizeof room, "ROOM SENSOR: %d%% LIGHT", g_device.room_pct);
-    draw_text(&c, 32, 300, 1, MSP_TEAL, room);
+    button(&c, 32, 292, 384, 26, 0x1c2f36, MSP_TEAL,
+           g_display_rotated ? "ROTATION: 180" : "ROTATION: 0", 2);
     draw_text_wrap(&c, 32, 322, 384, MSP_TEAL, s_backup_message);
     return;
     }
@@ -11114,6 +11118,7 @@ int render_settings_tap(float x, float y, int *value) {
     if (g_settings_section == 1 && x >= 32 && x < 416 && y >= 164 && y < 200) return SET_TAP_DETAIL;
     if (g_settings_section == 1 && x >= 32 && x < 416 && y >= 208 && y < 244) return SET_TAP_ROOM;
     if (g_settings_section == 1 && x >= 32 && x < 416 && y >= 252 && y < 288) return SET_TAP_LED;
+    if (g_settings_section == 1 && x >= 32 && x < 416 && y >= 292 && y < 318) return SET_TAP_ROTATE;
     if (g_settings_section == 1) {
         if (x >= SET_SLIDER_X - 12 && x <= SET_SLIDER_X + SET_SLIDER_W + 12 &&
             y >= SET_SLIDER_Y - 16 && y < SET_SLIDER_Y + 14) {
@@ -11272,7 +11277,7 @@ int render_settings_touch(tank_t *t, float x, float y, bool down, int *value) {
                 }
             } else if (h == SET_TAP_CLOSE || h == SET_TAP_BRIGHT || h == SET_TAP_TOUCH || h == SET_TAP_UPDATES
                        || h == SET_TAP_BACKUP || h == SET_TAP_RESTORE || h == SET_TAP_WIPE || h == SET_TAP_WIFI
-                       || h == SET_TAP_ROOM || h == SET_TAP_LED || h == SET_TAP_AUTO_BACKUP || h == SET_TAP_PHOTO || h == SET_TAP_DETAIL) {
+                       || h == SET_TAP_ROOM || h == SET_TAP_LED || h == SET_TAP_AUTO_BACKUP || h == SET_TAP_PHOTO || h == SET_TAP_DETAIL || h == SET_TAP_ROTATE) {
                 r = h; *value = v;
                 if (h == SET_TAP_RESTORE) *value = s_restore_until > t->clock;
                 else s_restore_until = 0;

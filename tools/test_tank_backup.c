@@ -4756,6 +4756,7 @@ int main(int argc, char **argv) {
     assert(render_settings_touch(&tank, rx, y, false, &value) == SET_TAP_RESTORE && value == 0);
     const struct { int section, x, y, action; } device_taps[] = {
         {0, 200, 190, SET_TAP_DETAIL}, {0, 200, 232, SET_TAP_ROOM}, {0, 200, 272, SET_TAP_LED},
+        {0, 200, 305, SET_TAP_ROTATE},
         {3, 224, 180, SET_TAP_AUTO_BACKUP}, {3, 224, 228, SET_TAP_NONE},
         {5, 224, 84, SET_TAP_PHOTO}, {5, 224, 132, SET_TAP_UPDATES},
         {5, 224, 180, SET_TAP_TOUCH}, {5, 224, 284, SET_TAP_WIPE},

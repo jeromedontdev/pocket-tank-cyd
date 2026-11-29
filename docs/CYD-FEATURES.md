@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://jeromedontdev.github.io/pocket-tank-cyd/"><img src="../web/logo.svg" width="320" alt="Pocket Tank CYD aquarium logo"></a></p>
 
-**An illustrated tour of Pocket Tank CYD 2.4.8**
+**An illustrated tour of Pocket Tank CYD 2.4.9**
 
 **Latest source:** Main menu is Fish, Tank, Market, Games, **Casino**, Help;
 Settings moved to a cog in the bottom-right corner. Main > Fish is a Fish hub
@@ -479,7 +479,7 @@ directions as the previously working calibration; saved calibrations are unchang
 
 **2.3.6 board support:** the website installer uses one shared application for
 the original CYD and ESP32-32E 2.8-inch ILI9341V, with saved hardware profiles.
-Current source also has physically untested experimental ST7789 BGR, ST7789 SPI mode 3 and ILI9341
+The unified firmware also has ST7789 BGR, ST7789 SPI mode 3 and ILI9341
 profiles; they first appear in 2.4.7. USB connector count does not identify a panel.
 Both boards are supported, but their displays cannot be reliably autodetected.
 The installer requires an explicit CYD or ESP32-32E choice, with no default.
@@ -503,8 +503,7 @@ Version 2.4.8 renders first-boot calibration in bounded tiles, fixing a
 320x240 framebuffer overrun. It also adds a read-only 115200-baud serial logger
 linked from the installer when available. Connect and press RESET to capture
 startup; disconnect before flashing. Logs stay local and may contain private
-network information, so redact them before sharing. Neither change has been
-tested on the reported two-USB board.
+network information, so redact them before sharing.
 
 **2.3.5 menu cleanup:** use **Settings > Device >
 Firmware Updates** for both SD and GitHub Wi-Fi updates (called **SD Updates**
@@ -1840,6 +1839,11 @@ school to keep it visually quieter. The performance goals are approximately 20 F
 or artificial frame caps. Placement editors always show the complete scene.
 The CYD saves detail as a device preference,
 not in aquarium backups; simulator previews last for the current session.
+
+**Settings > Display > ROTATION** turns the
+physical screen 180 degrees. Touch follows the screen without replacing the
+saved calibration. The device remembers the choice across restarts; it is not
+part of aquarium backups or available in the browser or desktop preview.
 
 Open **Settings > Display > SCALE** to switch between **Enlarged** (240x180)
 and **Normal** (320x240, formerly Compact). Normal is the default for fresh

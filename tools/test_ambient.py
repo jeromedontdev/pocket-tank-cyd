@@ -23,12 +23,14 @@ static int s_room, s_led, s_dark_raw, s_lit_raw, raw;
 static float s_base, s_base_saved, s_base_save_t;
 static float s_raw_avg, s_sample_t, s_dark_for, s_lit_for, s_phase;
 static bool s_dark;
-static uint8_t s_scene_detail, saved_simple;
+static uint8_t s_scene_detail, saved_simple, saved_rotation;
+static bool s_rotation;
 static bool fail_save;
 static bool nvs_put(const char *key, uint8_t value) {
-    assert(!strcmp(key, "simple"));
+    assert(!strcmp(key, "simple") || !strcmp(key, "rotate"));
     if (fail_save) return false;
-    saved_simple = value;
+    if (!strcmp(key, "simple")) saved_simple = value;
+    else saved_rotation = value;
     return true;
 }
 static int64_t s_override_until;
@@ -66,6 +68,12 @@ static void run(tank_t *t, float seconds, float dt) {
 }
 int main(void) {
     tank_t tank = {0};
+    assert(!ambient_rotation());
+    assert(ambient_set_rotation(true) && saved_rotation == 1 && ambient_rotation());
+    fail_save = true;
+    assert(!ambient_set_rotation(false) && saved_rotation == 1 && ambient_rotation());
+    fail_save = false;
+    assert(ambient_set_rotation(false) && saved_rotation == 0 && !ambient_rotation());
     assert(ambient_scene_detail() == SCENE_BALANCED);
     assert(ambient_set_scene_detail(SCENE_SIMPLE) && saved_simple == SCENE_SIMPLE && ambient_scene_detail() == SCENE_SIMPLE);
     fail_save = true;
@@ -180,6 +188,53 @@ int main(void) {
 }
 """
 
+ROTATION_HARNESS = r"""
+#undef NDEBUG
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <string.h>
+typedef int nvs_handle_t;
+typedef int esp_err_t;
+#define ESP_OK 0
+#define NVS_READONLY 0
+#define NVS_READWRITE 1
+#define ESP_LOGE(...) ((void)0)
+static bool s_rotation, exists, fail_commit;
+static uint8_t stored, pending;
+static int nvs_open(const char *ns, int mode, nvs_handle_t *h) {
+    assert(!strcmp(ns, "tank")); (void)mode; *h = 1; return ESP_OK;
+}
+static int nvs_get_u8(nvs_handle_t h, const char *key, uint8_t *value) {
+    (void)h; assert(!strcmp(key, "rotate"));
+    if (!exists) return 1;
+    *value = stored; return ESP_OK;
+}
+static int nvs_set_u8(nvs_handle_t h, const char *key, uint8_t value) {
+    (void)h; assert(!strcmp(key, "rotate")); pending = value; return ESP_OK;
+}
+static int nvs_commit(nvs_handle_t h) {
+    (void)h; if (fail_commit) return 1;
+    stored = pending; exists = true; return ESP_OK;
+}
+static void nvs_close(nvs_handle_t h) { (void)h; }
+"""
+
+ROTATION_TEST = r"""
+int main(void) {
+    load_rotation(); assert(!ambient_rotation());
+    assert(ambient_set_rotation(true));
+    s_rotation = false; load_rotation(); assert(ambient_rotation());
+    fail_commit = true;
+    assert(!ambient_set_rotation(false) && ambient_rotation());
+    s_rotation = false; load_rotation(); assert(ambient_rotation());
+    fail_commit = false;
+    assert(ambient_set_rotation(false));
+    s_rotation = true; load_rotation(); assert(!ambient_rotation());
+    stored = 2; s_rotation = true; load_rotation(); assert(!ambient_rotation());
+}
+"""
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cc", default="cc")
@@ -194,6 +249,12 @@ def main():
                     source.index("bool ambient_room_dark(")]
     scene = source[source.index("int ambient_scene_detail("):
                    source.index("bool ambient_set_room_mode(")]
+    nvs = source[source.index("static uint8_t nvs_get("):
+                 source.index("void ambient_init(")]
+    load_rotation = next(line for line in source.splitlines()
+                         if 's_rotation = nvs_get("rotate"' in line)
+    rotation = source[source.index("bool ambient_rotation("):
+                      source.index("bool ambient_set_scene_detail(")]
     filtering = source[source.index("static void learn_base("):
                        source.index("static void led_from_rgb(")]
     tick = source[source.index("void ambient_tick("):source.index("void ambient_log(")]
@@ -208,6 +269,11 @@ def main():
         subprocess.run(command + ["-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
                                   "-I" + str(root / "common"), str(test),
                                   "-o", str(executable), "-lm"], check=True)
+        subprocess.run([str(executable)], check=True)
+        test.write_text(ROTATION_HARNESS + nvs + "\nstatic void load_rotation(void) {\n" +
+                        load_rotation + "\n}\n" + rotation + ROTATION_TEST)
+        subprocess.run(command + ["-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+                                  str(test), "-o", str(executable)], check=True)
         subprocess.run([str(executable)], check=True)
         sensor = source[source.index("int ambient_ldr_raw("):
                         source.index("/* The CYD's sensor")]

@@ -1,6 +1,6 @@
 export const BOARDS = Object.freeze({
   cyd2432s028: Object.freeze({
-    name: "CYD", manifest: "./manifest.json",
+    name: "CYD ST7789-style RGB (original)", manifest: "./manifest.json",
     update: "./update.json", app: "pocket-tank-cyd-app.bin",
   }),
   elegoo28: Object.freeze({
@@ -8,19 +8,19 @@ export const BOARDS = Object.freeze({
     update: "./elegoo-update.json", app: "pocket-tank-elegoo-app.bin",
   }),
   cydst7789bgr: Object.freeze({
-    name: "CYD ST7789 BGR (experimental)", manifest: "./cyd-st7789-bgr-manifest.json",
+    name: "CYD ST7789 BGR", manifest: "./cyd-st7789-bgr-manifest.json",
     update: "./cyd-st7789-bgr-update.json", app: "pocket-tank-unified-app.bin",
   }),
   cydili9341: Object.freeze({
-    name: "CYD ILI9341 (experimental)", manifest: "./cyd-ili9341-manifest.json",
+    name: "CYD ILI9341", manifest: "./cyd-ili9341-manifest.json",
     update: "./cyd-ili9341-update.json", app: "pocket-tank-unified-app.bin",
   }),
   cydili9341v2: Object.freeze({
-    name: "CYD ILI9341 inverted (experimental)", manifest: "./cyd-ili9341-v2-manifest.json",
+    name: "CYD ILI9341 inverted", manifest: "./cyd-ili9341-v2-manifest.json",
     update: "./cyd-ili9341-v2-update.json", app: "pocket-tank-unified-app.bin",
   }),
   cydst7789m3: Object.freeze({
-    name: "CYD ST7789 SPI mode 3 (experimental)", manifest: "./cyd-st7789-m3-manifest.json",
+    name: "CYD ST7789 SPI mode 3", manifest: "./cyd-st7789-m3-manifest.json",
     update: "./cyd-st7789-m3-update.json", app: "pocket-tank-unified-app.bin",
   }),
   cydesp32profiles: Object.freeze({

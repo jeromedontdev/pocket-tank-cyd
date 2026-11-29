@@ -27,22 +27,21 @@
   <nav aria-label="Main navigation"><a href="./">Features &amp; home</a> &middot; <a href="./play.html">Play in browser</a> &middot; <a href="./viewer.html">Save viewer</a></nav>
   <header class="brand"><img src="./logo.svg" alt="" width="128" height="96"><h1>Pocket Tank CYD</h1></header>
   <p>For <strong>CYD</strong> and <strong>ESP32-32E</strong>
-    (2.8-inch resistive touch, 4 MB flash). Other CYD variants are not yet verified.
+    (2.8-inch resistive touch, 4 MB flash).
     The factory installer checks the ESP32 chip family, but cannot identify your display model.
     The save-preserving updater additionally verifies Pocket Tank CYD's identity and layout.</p>
   <label for="board">Choose your exact display board</label>
   <select id="board">
     <option value="" selected disabled>Choose once: which CYD do you have?</option>
-    <option value="cyd2432s028">CYD</option>
-    <option value="cydst7789bgr">CYD ST7789 BGR (experimental)</option>
-    <option value="cydst7789m3">CYD ST7789 SPI mode 3 (experimental)</option>
-    <option value="cydili9341">CYD ILI9341 (experimental)</option>
-    <option value="cydili9341v2">CYD ILI9341 inverted (experimental)</option>
+    <option value="cyd2432s028">CYD ST7789-style RGB (original)</option>
+    <option value="cydst7789bgr">CYD ST7789 BGR</option>
+    <option value="cydst7789m3">CYD ST7789 SPI mode 3</option>
+    <option value="cydili9341">CYD ILI9341</option>
+    <option value="cydili9341v2">CYD ILI9341 inverted</option>
     <option value="elegoo28">ESP32-32E</option>
   </select>
-  <p>The experimental ST7789 and ILI9341 profiles are for a 2.8-inch ESP32, 4 MB,
-    XPT2046 board with the standard CYD pinout. It has not been tested on physical
-    hardware. Some two-USB boards need different controllers or inversion;
+  <p>The additional ST7789 and ILI9341 profiles are for a 2.8-inch ESP32, 4 MB,
+    XPT2046 board with the standard CYD pinout. Some two-USB boards need different controllers or inversion;
     USB ports alone do not identify the panel. These options require release
     2.4.7 or later and may not work on every board.</p>
   <p>The unified application is shared; your selection sets the
@@ -60,9 +59,9 @@
     its installed identity is wrong for the selected board. The safe updater will
     refuse it. Use an expert app-only conversion with a full-flash backup;
     do not factory-reset an aquarium you want to keep.</p>
-  <p>For an existing CYD installation trying an experimental profile, first back
+  <p>For an existing CYD installation trying another profile, first back
     up and update using its <em>current</em> CYD profile. After a release with
-    the experimental profiles is installed, use the corresponding
+    these profiles is installed, use the corresponding
     <code>hardware</code> command over 115200-baud serial to save and switch
     profiles. Select the new profile here for later updates. See the
     <a href="https://github.com/jeromedontdev/pocket-tank-cyd/blob/main/firmware/CYD.md#supported-board-variants">hardware guide</a>;

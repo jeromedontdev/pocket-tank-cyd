@@ -1,9 +1,9 @@
-# Pocket Tank CYD 2.4.8
+# Pocket Tank CYD 2.4.9
 
 <p align="center"><a href="https://jeromedontdev.github.io/pocket-tank-cyd/"><img src="web/logo.svg" width="320" alt="Pocket Tank CYD: a little aquarium inside a yellow display"></a></p>
 
 A CYD-only fork of [mediacutlet/pocket-tank](https://github.com/mediacutlet/pocket-tank),
-now versioned independently. This source targets **2.4.8**. Stable firmware,
+now versioned independently. This source targets **2.4.9**. Stable firmware,
 update packages and the browser installer are published through GitHub Releases;
 check the latest release and the website's displayed version before installing.
 Originally based on upstream v0.3.8.
@@ -18,7 +18,7 @@ Targets the **ESP32-2432S028 Cheap Yellow Display** and
 4 MB flash, no PSRAM, 320x240 SPI LCD and XPT2046 resistive touch.
 Other boards, model inference/training, audio, battery/PMIC and IMU drivers
 are not included. See [LICENSE](LICENSE) for the original project license.
-Current source also includes **experimental, physically untested** ST7789
+The unified firmware also includes ST7789
 BGR, ST7789 SPI mode 3 and two ILI9341 profiles for standard-pinout 2.8-inch CYDs.
 They first appear in 2.4.7; USB connector count does not identify a panel. See the
 [hardware guide](firmware/CYD.md#supported-board-variants) before using it.
@@ -26,11 +26,13 @@ On the first boot of a firmware image, the device shows the website's aquarium
 logo and then calibrates touch; the existing **Touch Calibration** setting
 remains available for later adjustment.
 
+**2.4.9 display rotation:** Settings > Display > Rotation turns the screen
+and touch input 180 degrees, remembers the setting across restarts, and keeps
+existing touch calibration and aquarium saves intact.
+
 **2.4.8 startup and diagnostics:** this release fixes a first-boot calibration
-framebuffer overrun at the 320x240 scale, which could cause a restart after the logo. The affected
-two-USB board has not been tested; other display, power or touch faults remain
-possible. It also adds a read-only browser serial logger, available
-from the installer once 2.4.8 is published. Logs remain local;
+framebuffer overrun at the 320x240 scale, which could cause a restart after the logo.
+It also adds a read-only browser serial logger. Logs remain local;
 review them for private information before sharing.
 
 **Take the illustrated tour:** [CYD features and screenshots](docs/CYD-FEATURES.md)
@@ -1107,7 +1109,7 @@ This release adds:
 - Personality-aware **rules-based** fish goals, reflexes, feeding, growth,
   trust, milestones, breeding, tank maintenance and the shop.
 - Touch-only navigation, persistent five-point touch calibration, fixed
-  display orientation, brightness and gameplay settings.
+  manual display rotation, brightness and gameplay settings.
 - Flash-resident icon art and versioned SD JSON tank backups with safety snapshots
   before restores.
 - Offline SD firmware packages through **Settings > Device > Firmware Updates**, with
@@ -1333,7 +1335,7 @@ not hardware-emulated. Export/restore buttons use the same CYD JSON schema.
 The native suite checks all shop items, fish styles/patterns, customization
 save/cancel/failure and breeding, frozen legacy saves, JSON
 round-trip/rejection/write failures, decoration rendering with scratch guards,
-Settings confirmation/timeout/fixed orientation, Wi-Fi flow, the unconfigured
+Settings confirmation/timeout, Wi-Fi flow, the unconfigured
 update-channel message and rejection of upstream update manifests.
 
 ## Shop expansion
@@ -1648,6 +1650,9 @@ There are no daily streaks or missed-visit penalties.
 
 **Settings** is grouped into **Display**, **Clock/Weather**, **Wi-Fi/Sync**,
 **SD Backups**, **Aquarium Care**, and **Device** (updates/calibration/wipe).
+**Display > ROTATION** turns the physical screen and touch
+input 180 degrees. It is saved on the device, independently of aquarium backups;
+the browser and desktop previews do not rotate.
 Pagination buttons use arrows only; their touch areas and wrap behavior are unchanged.
 With **Display > ROOM LIGHT: DIM** or **DIM+NIGHT**, the screen and automatic
 back LED share an aggressive low-light curve: about 27% output at 50% room

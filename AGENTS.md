@@ -8,9 +8,10 @@ or deployment is published. Update this file when its contracts change.
 
 ## Start or resume here
 
-Current source includes experimental `cyd-st7789-bgr`, `cyd-st7789-m3`,
-`cyd-ili9341`, and `cyd-ili9341-v2` unified profiles for the standard CYD pinout. None has physical validation
-or is in 2.4.6. A two-USB connector count does not prove a panel controller;
+The unified profiles `cyd-st7789-bgr`, `cyd-st7789-m3`,
+`cyd-ili9341`, and `cyd-ili9341-v2` use the standard CYD pinout. The user
+reports these variants have been tested; no test details were provided here.
+A two-USB connector count does not prove a panel controller;
 white flashing may also be a reset/power fault. Preserve profile IDs 1 and 2,
 and keep installer, provisioning and save-preserving mismatch checks aligned.
 
@@ -23,6 +24,12 @@ and keep installer, provisioning and save-preserving mismatch checks aligned.
    persistence, hardware, tests, documentation, and web/release surfaces.
 4. Validate the exact behavior and error/rollback paths. Record what actually
    passed, what was not tested, and any remaining work in the final response.
+
+Display rotation is a device NVS preference (`tank` / `rotate`), not aquarium
+save state. Apply it to both display and calibrated touch at boot, including
+setup and update mode; save before changing the live transform, and preserve
+the selection on wipe. The flasher identifies `cyd2432s028` as the original
+ST7789-style RGB profile without changing its compatibility identity.
 
 [Handing work to another AI agent](docs/HANDOFF.md) is the prompt template and
 the verified local toolchain facts (no gcc/clang, `--cc zig`, no Node.js, the

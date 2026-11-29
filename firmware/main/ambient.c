@@ -15,6 +15,7 @@ static adc_oneshot_unit_handle_t s_adc;
 static bool s_led_ready, s_adc_ready;
 static uint8_t s_room = ROOM_LIGHT_OFF, s_led = BACK_LED_GLOW, s_auto_backup = 1;
 static uint8_t s_scene_detail;
+static bool s_rotation;
 static int s_dark_raw, s_lit_raw;                 /* manual calibration; 0 = learn the room */
 static float s_base = -1, s_base_saved = -1, s_base_save_t;  /* the learned lit-room reading */
 static float s_raw_avg = -1, s_sample_t, s_dark_for, s_lit_for, s_phase;
@@ -51,6 +52,7 @@ void ambient_init(void) {
     s_led = nvs_get("led", BACK_LED_GLOW, BACK_LED_MODES - 1);
     s_auto_backup = nvs_get("autobk", 1, 1);
     s_scene_detail = nvs_get("simple", SCENE_BALANCED, SCENE_DETAIL_COUNT - 1);
+    s_rotation = nvs_get("rotate", 0, 1) != 0;
     nvs_handle_t h; uint16_t base;
     if (nvs_open("tank", NVS_READONLY, &h) == ESP_OK) {
         if (nvs_get_u16(h, "ldrbase", &base) == ESP_OK && base > 0 && base < 4096) s_base = s_base_saved = base;
@@ -133,6 +135,12 @@ int ambient_room_mode(void) { return s_room; }
 int ambient_led_mode(void) { return s_led; }
 bool ambient_auto_backup(void) { return s_auto_backup != 0; }
 int ambient_scene_detail(void) { return s_scene_detail; }
+bool ambient_rotation(void) { return s_rotation; }
+bool ambient_set_rotation(bool rotated) {
+    if (!nvs_put("rotate", rotated)) return false;
+    s_rotation = rotated;
+    return true;
+}
 bool ambient_set_scene_detail(int detail) {
     if (detail < 0 || detail >= SCENE_DETAIL_COUNT) {
         ESP_LOGE(TAG, "invalid scene detail %d", detail);
@@ -161,7 +169,7 @@ bool ambient_set_auto_backup(bool on) {
 }
 bool ambient_save_all(void) {
     return nvs_put("room", s_room) && nvs_put("led", s_led) && nvs_put("autobk", s_auto_backup) &&
-           nvs_put("simple", s_scene_detail);
+           nvs_put("simple", s_scene_detail) && nvs_put("rotate", s_rotation);
 }
 void ambient_calibrate(int dark_raw, int bright_raw) {
     if (dark_raw <= bright_raw) dark_raw = bright_raw = 0;

@@ -134,7 +134,18 @@ class WebInstallerTests(unittest.TestCase):
         self.assertIn("distinct aquarium game", home)
         for text in (home, flasher):
             self.assertNotRegex(text, r"ESP32-2432S028|ILI9341V")
-        self.assertIn('value="cyd2432s028">CYD</option>', flasher)
+        profiles = (source / "board-profiles.mjs").read_text(encoding="utf-8")
+        for identity, label in (
+            ("cyd2432s028", "CYD ST7789-style RGB (original)"),
+            ("cydst7789bgr", "CYD ST7789 BGR"),
+            ("cydst7789m3", "CYD ST7789 SPI mode 3"),
+            ("cydili9341", "CYD ILI9341"),
+            ("cydili9341v2", "CYD ILI9341 inverted"),
+        ):
+            self.assertIn(f'value="{identity}">{label}</option>', flasher)
+            self.assertRegex(profiles, rf'{identity}: Object\.freeze\(\{{\s*name: "{re.escape(label)}"')
+        self.assertNotIn("(experimental)", flasher)
+        self.assertIn("USB ports alone do not identify the panel", flasher)
         self.assertIn('value="elegoo28">ESP32-32E</option>', flasher)
         self.assertIn('value="" selected disabled', flasher)
         self.assertIn("Reliable automatic board detection is not available", home)

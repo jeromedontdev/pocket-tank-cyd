@@ -448,6 +448,7 @@ API void sim_touch(float x, float y, int down) {
             }
         }
         else if (result == SET_TAP_TOUCH) render_backup_status("TOUCH CALIBRATION IS ON THE CYD", false);
+        else if (result == SET_TAP_ROTATE) render_backup_status("ROTATION IS ON THE CYD", false);
         else if (result == SET_TAP_UPDATES) {
 #ifdef __EMSCRIPTEN__
             snprintf(error, sizeof error, "FIRMWARE UPDATES ARE ON THE CYD");

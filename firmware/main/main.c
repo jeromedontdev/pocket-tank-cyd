@@ -580,6 +580,15 @@ static void tank_task(void *arg) {
                    detail == SCENE_ENHANCED ? "ENHANCED SAVED - SMOOTH EFFECTS" : "BALANCED SAVED - LIGHTER EFFECTS") :
                   "SCENE SAVE FAILED - UNCHANGED", false);
           }
+          else if (w == SET_TAP_ROTATE) {
+              bool rotated = !ambient_rotation();
+              if (ambient_set_rotation(rotated)) {
+                  display_port_set_inverted(rotated);
+                  touch_port_set_inverted(rotated);
+                  render_set_rotation(rotated);
+                  render_backup_status("ROTATION SAVED", false);
+              } else render_backup_status("ROTATION SAVE FAILED - UNCHANGED", false);
+          }
           else if (w == SET_TAP_ROOM) {
               if (!board_hardware_current()->has_ldr) {
               ESP_LOGW(TAG, "room-light setting unavailable on this board");
@@ -1042,6 +1051,9 @@ void app_main(void) {
     display_port_init();
     ambient_init();
     bool touch_ready = touch_port_init();
+    display_port_set_inverted(ambient_rotation());
+    touch_port_set_inverted(ambient_rotation());
+    render_set_rotation(ambient_rotation());
     const esp_app_desc_t *boot_app = esp_app_get_description();
     bool boot_logo_due = boot_app &&
         touch_port_boot_logo_needed(boot_app->app_elf_sha256);

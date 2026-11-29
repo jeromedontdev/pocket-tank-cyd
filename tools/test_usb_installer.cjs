@@ -144,7 +144,7 @@ async function main() {
       assert.equal(await page.locator("#board").isDisabled(), false);
       assert.equal(await page.evaluate(() => document.querySelector("#factory-section").inert), false);
       await page.locator("#board").selectOption("cyd2432s028");
-      await page.waitForFunction(() => document.querySelector("#status").textContent.endsWith("for CYD."));
+      await page.waitForFunction(() => document.querySelector("#status").textContent.endsWith("for CYD ST7789-style RGB (original)."));
       assert.equal(await page.locator("#update-acknowledge").isChecked(), false);
       assert.equal(await page.locator("#acknowledge").isChecked(), false);
       await page.locator("#update-acknowledge").check();

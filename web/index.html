@@ -103,24 +103,23 @@
   </aside>
 
   <section id="latest-features" aria-labelledby="latest-heading">
-    <span class="badge">2.4.8: startup fix and serial diagnostics</span>
+    <span class="badge">2.4.9: rotate your display</span>
     <h2 id="latest-heading">A harbor market around your aquarium.</h2>
     <p>Market groups the Fish Market, one Creature Market for every creature,
       variety Collections, timed breeding Contracts and a Saturday Auction.
       Creatures stay one per tank with colors rolled at purchase, and the
       Casino offers six small games for doubloons.</p>
-    <p>Four experimental display profiles join the installer for standard-pinout
-      2.8-inch SPI/XPT2046 CYDs. They have not been tested on physical boards;
-      the USB connectors alone do not identify the display controller.</p>
+    <p>Settings &gt; Display &gt; Rotation turns the screen and touch input
+      180 degrees and remembers your choice. The installer offers multiple
+      standard-pinout 2.8-inch SPI/XPT2046 CYD profiles; USB connectors alone
+      do not identify the display controller.</p>
     <p>The first normal boot after a firmware image is installed displays the
       aquarium logo, then requires touch calibration before opening the tank.
       A confirmed tank reset can re-arm this introduction without erasing the
       existing calibration. Board choices are labeled CYD and ESP32-32E.</p>
     <p>Version 2.4.8 fixes a calibration framebuffer overrun that could restart
       a board after the logo. Its read-only serial logger captures startup locally;
-      review logs for private details before sharing. These are available once
-      the installer reports 2.4.8 or newer. The reported two-USB board remains
-      untested.</p>
+      review logs for private details before sharing.</p>
     <figure class="demo-video">
       <video controls preload="metadata" playsinline width="1280" height="720" style="width:100%;height:auto;max-width:960px;display:block;border-radius:8px">
         <source src="./media/pocket-tank-2.4.0-demo.mp4" type="video/mp4">

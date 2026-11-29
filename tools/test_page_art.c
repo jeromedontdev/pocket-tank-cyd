@@ -144,6 +144,12 @@ static void check_menu_layout(const char *gallery) {
         snprintf(name, sizeof name, "settings-%d", section); menu_begin(name);
         render_settings(&t, full_frame, TANK_W, 100); menu_end(gallery);
     }
+    render_settings_open(); g_settings_section = 1;
+    render_set_rotation(true);
+    render_backup_status("ROTATION SAVED", false);
+    menu_begin("settings-rotated");
+    render_settings(&t, full_frame, TANK_W, 100); menu_end(gallery);
+    render_set_rotation(false);
     for (int p = CLOCK_MENU; p <= CLOCK_TIME; p++) {
         render_settings_open(); g_clock_settings = true; g_clock_page = p;
         render_backup_status("", false);

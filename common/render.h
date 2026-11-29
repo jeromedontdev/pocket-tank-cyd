@@ -361,13 +361,14 @@ enum { SET_TAP_NONE = 0, SET_TAP_CLOSE = 1, SET_TAP_BRIGHT = 2, SET_TAP_LIGHT = 
        SET_TAP_UPDATES = 6, SET_TAP_FEED = 8,
        SET_TAP_BACKUP = 10, SET_TAP_RESTORE = 11, SET_TAP_SAND = 12, SET_TAP_WATER = 13, SET_TAP_TOUCH = 14, SET_TAP_WIPE = 15, SET_TAP_WIFI = 16, SET_TAP_CLOCK_SHOW = 17, SET_TAP_BRIGHT_PREVIEW = 18,
        SET_TAP_ROOM = 19, SET_TAP_LED = 20, SET_TAP_AUTO_BACKUP = 21, SET_TAP_PHOTO = 22,
-       SET_TAP_RECOVERED = 23, SET_TAP_DETAIL = 24 };
+       SET_TAP_RECOVERED = 23, SET_TAP_DETAIL = 24, SET_TAP_ROTATE = 25 };
 /* Device options, kept by the platform (NVS on the CYD, session preview in
  * the simulator). room_pct < 0 = no sensor reading; scene_detail is display-only. */
 /* Persisted CYD values: keep Balanced=0 and Simple=1. */
 enum { SCENE_BALANCED, SCENE_SIMPLE, SCENE_ENHANCED, SCENE_DETAIL_COUNT };
 typedef struct { uint8_t room_mode, led_mode, auto_backup; int room_pct; uint8_t scene_detail; } render_device_t;
 void render_set_device(const render_device_t *d);
+void render_set_rotation(bool rotated);
 bool render_simple_scene(void);
 int render_scene_detail(void);
 void render_tank_emblem(uint16_t *fb, int stride, int x, int y, unsigned emblem);

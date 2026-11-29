@@ -2199,20 +2199,18 @@ were verified after the benchmark.
 
 ## Supported board variants
 
-Current source adds experimental `cyd-st7789-bgr`, `cyd-st7789-m3`,
+The unified application includes `cyd-st7789-bgr`, `cyd-st7789-m3`,
 `cyd-ili9341` and `cyd-ili9341-v2` unified profiles, first included in 2.4.7.
 The BGR profile retains the existing CYD ST7789-style
-initialization, pinout and touch defaults but selects BGR color order. It has
-not been tested on the reported board or any physical device. The mode-3
+initialization, pinout and touch defaults but selects BGR color order. The mode-3
 profile uses the ESP-IDF ST7789 driver, RGB, 24 MHz and SPI mode 3 as documented in the
 [Rv3 board definition](https://github.com/rzeldent/platformio-espressif32-sunton/blob/main/esp32-2432S028Rv3.json),
 without custom power/gamma commands. The ILI9341 profile uses
-the driver's default ILI9341 initialization, mirrored columns and BGR order with CYD pins and touch defaults,
-also without physical testing. The inverted ILI9341 profile uses the same
+the driver's default ILI9341 initialization, mirrored columns and BGR order with CYD pins and touch defaults.
+The inverted ILI9341 profile uses the same
 driver initialization and enables color inversion; it does not reproduce the
 custom power/gamma sequence in the
-[Rv2 board definition](https://github.com/rzeldent/platformio-espressif32-sunton/blob/main/esp32-2432S028Rv2.json)
-and has not been verified on that board.
+[Rv2 board definition](https://github.com/rzeldent/platformio-espressif32-sunton/blob/main/esp32-2432S028Rv2.json).
 A two-USB board
 may instead use an ILI9341 or require a different inversion setting; connector
 count is not controller detection. Only use this profile for the standard
@@ -2244,7 +2242,7 @@ published legacy asset names still use `elegoo` for compatibility.
 |---|---|---|---|---|
 | `cyd` (default) | `cyd2432s028` | Existing CYD custom ST7789-style sequence | 4 | LDR |
 | `elegoo` (ESP32-32E) | `elegoo28` | ILI9341V power/gamma sequence, BGR | 22 | Battery sensing, never read as light |
-| `unified` | `cydesp32profiles` | Saved `cyd`, `elegoo`, or experimental ST7789/ILI9341 runtime profile | Profile-specific | Profile-specific |
+| `unified` | `cydesp32profiles` | Saved `cyd`, `elegoo`, or ST7789/ILI9341 runtime profile | Profile-specific | Profile-specific |
 
 On the first normal boot of a firmware image, the device shows the same
 aquarium-logo artwork used by the website, then enters five-point touch
@@ -2714,6 +2712,11 @@ This does not allocate a second framebuffer or take RAM away from weather.
 Scale is saved per aquarium; positions are remapped on a toggle,
 and a failed save restores the previous mode. Menu controls stay readable.
 
+**Settings > Display > ROTATION** selects 0 or 180 degrees.
+The device-wide NVS preference is applied to display and calibrated touch on
+startup, including setup and update pages; a failed write leaves both unchanged.
+It does not change aquarium saves or touch calibration.
+
 **Settings > Display > SCENE** is a separate device-wide
 Balanced/Simple/Enhanced choice. Normal size + Balanced detail are defaults.
 Simple caches the static sword plant, starter refuge, all placed decorations and fixed
@@ -2975,9 +2978,9 @@ not rewrite panel scan-direction registers. This keeps orientation changes
 separate from color/timing settings. Other CYD revisions may need different
 initialization; correct primary-color bands alone are not sufficient to
 validate midtone reproduction.
-The CYD has no onboard IMU, so its orientation is fixed and Settings omits
-the rotation-lock control and its touch target. Rotation fields remain in
-the save format for compatibility but cannot flip the CYD display.
+The CYD has no onboard IMU, so orientation is selected manually. Historical
+rotation fields remain in the aquarium save format for compatibility; the
+manual display preference is separate.
 
 The shared decoration renderer reserves 35,384 bytes of byte-addressable
 scratch immediately after the framebuffer, before peripheral initialization
@@ -3040,7 +3043,7 @@ calibration), `led <mode>`, `led <r> <g> <b> [ms]`, `photo`,
 - SD adds asset storage, not RAM; it does not transparently replace model PSRAM.
 - Audio output, sound-bank/mixer sources, the codec driver, PMIC driver,
   battery history/logging and IMU implementation have been deleted.
-  Volume, battery overlays and rotation controls are absent; USB power is assumed.
+  Volume and battery overlays are absent; USB power is assumed.
 
 ## Embedded artwork and SD storage
 
@@ -3770,7 +3773,7 @@ python ..\sim\run.py --cc clang --smoke
 (the runner adds `cc` for Zig). The native suite covers purchase/sale,
 placement and persistence, JSON round-trip, invalid inputs without writes,
 failed NVS writes, frozen legacy save fixtures, cached/uncached rendering,
-and Settings restore confirmation/timeout/fixed orientation.
+and Settings restore confirmation/timeout.
 The CYD settings test runs the hardware touch handler's actual action handoff,
 including room light, back LED, daily backups and photos.
 The desktop preview
