@@ -198,6 +198,8 @@ def main():
                 tap(220, 84); tap(220, 132); tap(220, 180)
                 tap(380, 28); tap(330, 180)  # Time & Zone.
                 tap(220, 84); tap(220, 180); tap(380, 272)
+                for _ in range(4):  # 2 min -> 5 min -> 10 min -> manual -> 15 sec.
+                    tap(220, 180)
                 options = json.loads(backup(lib))["tank"]
                 assert (options["clock_theme"], options["clock_flags"], options["clock_utc_quarters"], options["clock_layout"], options["clock_delay"]) == (1, 1, 4, 5, 1)
                 tap(380, 28); tap(100, 100)
@@ -261,7 +263,7 @@ def main():
                 assert lib.sim_clock_active(), "15-second clock must activate at the configured delay"
                 tap(160, 90)
                 lib.sim_action(2); tap(330, 100); tap(330, 180)
-                for _ in range(5):
+                for _ in range(6):
                     tap(220, 180)
                 assert json.loads(backup(lib))["tank"]["clock_delay"] == 6
                 tap(380, 28); tap(330, 260)

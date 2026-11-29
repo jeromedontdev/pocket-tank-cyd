@@ -1993,7 +1993,7 @@ round clock faces retain their proportions.
 | Jumbo Digital | Jumbo Flip | Jumbo Analog |
 |---|---|---|
 | ![Jumbo seven-segment clock](media/cyd-features/clock-jumbo-digital.png) | ![Jumbo split-flap clock](media/cyd-features/clock-jumbo-flip.png) | ![Jumbo analog clock](media/cyd-features/clock-jumbo-analog.png) |
-**Time / Zone > IDLE CLOCK** offers **15 sec, 30 sec, 1, 2, 5 or 10 min**, or **Manual Only**.
+**Time / Zone > IDLE CLOCK** cycles through **15 sec, 30 sec, 1, 2, 5 and 10 min**, then **Manual Only**.
 **SHOW CLOCK** enters immediately; the first touch only dismisses it, without
 affecting fish or tools. Menus do not count as inactivity. Fish keep swimming
 behind the solid panel, without drawing the hidden scene in Normal mode.

@@ -9905,6 +9905,10 @@ static const char *const CLOCK_SIZES[] = {"LARGE", "MEDIUM", "SMALL", "JUMBO", "
 static const char *const CLOCK_TEXT_SIZES[] = {"SMALL", "MEDIUM", "LARGE"};
 static const char *const CLOCK_POSITIONS[] = {"CENTER", "TOP LEFT", "TOP RIGHT", "BOTTOM LEFT", "BOTTOM RIGHT"};
 static const char *const CLOCK_DELAY_NAMES[] = {"1 MIN", "15 SEC", "30 SEC", "2 MIN", "5 MIN", "10 MIN", "MANUAL ONLY"};
+static const uint8_t CLOCK_DELAY_NEXT[] = {
+    CLOCK_DELAY_2_MIN, CLOCK_DELAY_30_SEC, CLOCK_DELAY_1_MIN, CLOCK_DELAY_5_MIN,
+    CLOCK_DELAY_10_MIN, CLOCK_DELAY_MANUAL, CLOCK_DELAY_15_SEC
+};
 static void clock_settings_draw(ctx_t *c, const tank_t *t) {
     static const char *const titles[] = {"CLOCK / WEATHER", "CLOCK FACE", "CLOCK COLORS", "TEXT / EFFECTS", "TIME / ZONE"};
     draw_text(c, 24, 18, 2, 0xffffff, titles[g_clock_page]);
@@ -11251,7 +11255,11 @@ int render_settings_touch(tank_t *t, float x, float y, bool down, int *value) {
                     t->aquariums.clock_layout = clock_layout_set_size(t->aquariums.clock_layout, size);
                 }
                 if (h == CLOCK_HIT_DETAIL_SIZE) t->aquariums.clock_layout = (uint8_t)((t->aquariums.clock_layout & ~CLOCK_DETAIL_MASK) | (((t->aquariums.clock_layout >> CLOCK_DETAIL_SHIFT) + 1) % CLOCK_TEXT_SIZE_COUNT << CLOCK_DETAIL_SHIFT));
-                if (h == CLOCK_HIT_DELAY) t->aquariums.clock_delay = (uint8_t)((t->aquariums.clock_delay & ~CLOCK_DELAY_MASK) | (((t->aquariums.clock_delay & CLOCK_DELAY_MASK) + 1) % CLOCK_DELAY_COUNT));
+                if (h == CLOCK_HIT_DELAY) {
+                    int delay = t->aquariums.clock_delay & CLOCK_DELAY_MASK;
+                    t->aquariums.clock_delay = (uint8_t)((t->aquariums.clock_delay & ~CLOCK_DELAY_MASK) |
+                        CLOCK_DELAY_NEXT[delay < CLOCK_DELAY_COUNT ? delay : CLOCK_DELAY_1_MIN]);
+                }
                 if (h == CLOCK_HIT_PREVIOUS || h == CLOCK_HIT_NEXT) {
                     int offset = t->aquariums.clock_utc_quarters;
                     offset += (h == CLOCK_HIT_NEXT ? 1 : -1) * CLOCK_STEPS[g_clock_step];

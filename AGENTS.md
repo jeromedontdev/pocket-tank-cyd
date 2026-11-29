@@ -30,6 +30,8 @@ save state. Apply it to both display and calibrated touch at boot, including
 setup and update mode; save before changing the live transform, and preserve
 the selection on wipe. The flasher identifies `cyd2432s028` as the original
 ST7789-style RGB profile without changing its compatibility identity.
+Idle Clock choices cycle in ascending time order before Manual Only; the saved
+delay IDs and packed caption/color bits must retain their original meanings.
 
 [Handing work to another AI agent](docs/HANDOFF.md) is the prompt template and
 the verified local toolchain facts (no gcc/clang, `--cc zig`, no Node.js, the

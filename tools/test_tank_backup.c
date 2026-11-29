@@ -1090,6 +1090,22 @@ static void test_clock(void) {
     assert(t.aquariums.clock_theme == CLOCK_COMPACT);
     clock_tap(&t, 220, 132); clock_tap(&t, 220, 180);
     clock_tap(&t, 380, 28); clock_tap(&t, 330, 180); clock_tap(&t, 220, 84);
+    {
+        static const int ordered[] = {CLOCK_DELAY_15_SEC, CLOCK_DELAY_30_SEC, CLOCK_DELAY_1_MIN,
+            CLOCK_DELAY_2_MIN, CLOCK_DELAY_5_MIN, CLOCK_DELAY_10_MIN, CLOCK_DELAY_MANUAL, CLOCK_DELAY_15_SEC};
+        for (int scale = 0; scale < 2; scale++) {
+            tank_resolution(scale != 0);
+            t.aquariums.clock_delay = CLOCK_DELAY_15_SEC | (2 << CLOCK_CAPTION_SHIFT) | (4 << CLOCK_SECONDARY_SHIFT);
+            reject_write = true; clock_tap(&t, 220, 180); reject_write = false;
+            assert(t.aquariums.clock_delay == (ordered[0] | (2 << CLOCK_CAPTION_SHIFT) | (4 << CLOCK_SECONDARY_SHIFT)));
+            for (int i = 1; i < (int)(sizeof ordered / sizeof ordered[0]); i++) {
+                clock_tap(&t, 220, 180);
+                assert(t.aquariums.clock_delay == (ordered[i] | (2 << CLOCK_CAPTION_SHIFT) | (4 << CLOCK_SECONDARY_SHIFT)));
+            }
+        }
+        tank_resolution(false);
+        t.aquariums.clock_delay = CLOCK_DELAY_MANUAL;
+    }
     reject_write = true; clock_tap(&t, 220, 132); clock_tap(&t, 380, 270); reject_write = false;
     assert(t.aquariums.clock_flags == CLOCK_12H && !t.aquariums.clock_utc_quarters);
     clock_tap(&t, 220, 132); clock_tap(&t, 220, 180);
@@ -2890,7 +2906,7 @@ static void test_solid_clock(void) {
     clock_tap(&t, 220, 132);
     assert(t.aquariums.clock_delay >> CLOCK_SECONDARY_SHIFT == 5);
     clock_tap(&t, 380, 20); clock_tap(&t, 330, 180); clock_tap(&t, 220, 180);
-    assert((t.aquariums.clock_delay & CLOCK_DELAY_MASK) == CLOCK_DELAY_2_MIN);
+    assert((t.aquariums.clock_delay & CLOCK_DELAY_MASK) == CLOCK_DELAY_1_MIN);
     render_settings_open(); render_work_caches(false);
     free(reference); free(actual); free(retained); free(tile); tank_resolution(false);
     puts("PASS: opaque clock occlusion is pixel-exact across themes/layouts, retained transitions skip hidden blocks, and panel visibility persists with rollback");

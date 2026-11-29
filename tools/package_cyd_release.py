@@ -197,6 +197,7 @@ while adding its own modes, shared progression, genetics, stories and games.
 ### New in 2.4.9: display rotation
 
 - **Settings > Display > Rotation** turns the screen and touch input 180 degrees, remembers the choice across restarts and retains existing touch calibration.
+- **Idle Clock** cycles in ascending timeout order, from 15 seconds to 10 minutes, then Manual Only; saved timeout values keep their existing meaning.
 - The flasher identifies the original CYD profile by its ST7789-style RGB initialization; other profile labels no longer say experimental. A USB connector count cannot identify the display controller.
 - Saves remain schema 23 / 6476 bytes; rotation is a device preference, not an aquarium save field. Back up before updating.
 

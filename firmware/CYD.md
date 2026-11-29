@@ -3491,8 +3491,8 @@ seconds columns and Orbit seconds ring. Hiding the panel removes both its
 background and border, not Flip's individual numeral tiles. The 12/24-hour
 indicator remains, and an unsynchronized clock always shows **SYNC NEEDED**
 even when the date is hidden. **SHOW CLOCK** previews directly from STYLE.
-Choose 12/24-hour time. **ACTIVATE** cycles 1 minute (default), 15 seconds,
-30 seconds, 2/5/10 minutes, then **MANUAL ONLY**. **OFF** disables both automatic
+Choose 12/24-hour time. **IDLE CLOCK** cycles 15 seconds, 30 seconds,
+1 minute (default), 2/5/10 minutes, then **MANUAL ONLY**. **OFF** disables both automatic
 and manual activation; **SHOW CLOCK** opens an enabled theme immediately.
 The first touch is consumed until release, returning to normal play without
 feeding, selecting, wiping or dragging. Menus suspend/reset the clock idle timer.

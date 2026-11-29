@@ -28,7 +28,8 @@ remains available for later adjustment.
 
 **2.4.9 display rotation:** Settings > Display > Rotation turns the screen
 and touch input 180 degrees, remembers the setting across restarts, and keeps
-existing touch calibration and aquarium saves intact.
+existing touch calibration and aquarium saves intact. Idle Clock timeouts now
+cycle from shortest to longest, followed by Manual Only.
 
 **2.4.8 startup and diagnostics:** this release fixes a first-boot calibration
 framebuffer overrun at the 320x240 scale, which could cause a restart after the logo.
