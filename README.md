@@ -1,9 +1,9 @@
-# Pocket Tank CYD 2.4.7
+# Pocket Tank CYD 2.4.8
 
 <p align="center"><a href="https://jeromedontdev.github.io/pocket-tank-cyd/"><img src="web/logo.svg" width="320" alt="Pocket Tank CYD: a little aquarium inside a yellow display"></a></p>
 
 A CYD-only fork of [mediacutlet/pocket-tank](https://github.com/mediacutlet/pocket-tank),
-now versioned independently. This source targets **2.4.7**. Stable firmware,
+now versioned independently. This source targets **2.4.8**. Stable firmware,
 update packages and the browser installer are published through GitHub Releases;
 check the latest release and the website's displayed version before installing.
 Originally based on upstream v0.3.8.
@@ -26,11 +26,11 @@ On the first boot of a firmware image, the device shows the website's aquarium
 logo and then calibrates touch; the existing **Touch Calibration** setting
 remains available for later adjustment.
 
-Unreleased source fixes a first-boot calibration framebuffer overrun at the
-320x240 scale, which could cause a restart after the logo. The affected
+**2.4.8 startup and diagnostics:** this release fixes a first-boot calibration
+framebuffer overrun at the 320x240 scale, which could cause a restart after the logo. The affected
 two-USB board has not been tested; other display, power or touch faults remain
-possible. The source also adds a read-only browser serial logger, available
-from the installer once included in a published release. Logs remain local;
+possible. It also adds a read-only browser serial logger, available
+from the installer once 2.4.8 is published. Logs remain local;
 review them for private information before sharing.
 
 **Take the illustrated tour:** [CYD features and screenshots](docs/CYD-FEATURES.md)

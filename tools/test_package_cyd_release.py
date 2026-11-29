@@ -113,6 +113,12 @@ class ReleaseTests(unittest.TestCase):
                 self.assertIn("distinct aquarium game", notes)
                 self.assertIn("JSON schema 16", notes)
                 self.assertIn("global 20-slot Fish Bank", notes)
+                self.assertIn("first-boot calibration framebuffer overrun", notes)
+                self.assertIn("read-only 115200-baud serial logger", notes)
+                self.assertIn("has not been physically tested", notes)
+                instructions = bundle.read("INSTALL.txt").decode()
+                self.assertIn("First-boot calibration now uses bounded framebuffer tiles", instructions)
+                self.assertIn("remove private information before sharing logs", instructions)
             for line in (output / "SHA256SUMS.txt").read_text().splitlines():
                 digest, filename = line.split("  ", 1)
                 self.assertEqual(digest, hashlib.sha256((output / filename).read_bytes()).hexdigest())

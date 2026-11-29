@@ -179,6 +179,8 @@ Only install trusted downloads; these images are not publisher-signed.
     instructions += "\n2.4.5 SAVE COMPATIBILITY: unchanged from 2.4.0 (schema 23 / 6476 bytes).\nNo new save fields. Navigation, Creative casino practice and creature colour\nodds changed; no stored value is reinterpreted and no migration runs.\n"
     instructions += "\n2.4.6 SAVE COMPATIBILITY: unchanged from 2.4.0 (schema 23 / 6476 bytes).\nFirst-boot logo and touch calibration markers are stored in device NVS, not\naquarium saves. A confirmed tank reset re-arms the introduction; no save\nmigration runs. The second board is labeled ESP32-32E; legacy asset names remain.\n"
     instructions += "\n2.4.7 SAVE COMPATIBILITY: unchanged from 2.4.6 (schema 23 / 6476 bytes).\nThe four new display profiles are experimental and physically untested.\n"
+    instructions += "\n2.4.8 SAVE COMPATIBILITY: unchanged from 2.4.7 (schema 23 / 6476 bytes).\nFirst-boot calibration now uses bounded framebuffer tiles; no save migration runs.\n"
+    instructions += "\nSERIAL DIAGNOSTICS: use the read-only logger linked from the web installer.\nDisconnect it before flashing, and remove private information before sharing logs.\n"
     (output / f"{asset_prefix}INSTALL.txt").write_text(instructions, encoding="utf-8")
     notes = f"""<p align="center"><a href="https://jeromedontdev.github.io/pocket-tank-cyd/"><img src="https://raw.githubusercontent.com/jeromedontdev/pocket-tank-cyd/main/web/logo.svg" width="320" alt="Pocket Tank CYD aquarium logo"></a></p>
 
@@ -190,6 +192,13 @@ The website uses one unified application with an explicit saved hardware profile
 Pocket Tank CYD began as a board port of upstream Pocket Tank v0.3.8. It is
 now **a distinct aquarium game**, retaining and crediting that simulation
 while adding its own modes, shared progression, genetics, stories and games.
+
+### New in 2.4.8: first-boot calibration fix and serial diagnostics
+
+- Fixed a 320x240 first-boot calibration framebuffer overrun that could cause a restart after the logo. Calibration now renders in bounded tiles without changing saved calibration or aquarium saves.
+- The web installer links to a read-only 115200-baud serial logger. Logs remain local; review and redact private network details before sharing, and disconnect the logger before flashing.
+- The reported two-USB ILI9341 board has not been physically tested. The overrun is a plausible cause of its symptoms, not proof that its display, power and touch all work.
+- Saves remain schema 23 / 6476 bytes; no migration or factory reset is required. Back up before updating.
 
 ### New in 2.4.7: experimental CYD display profiles
 
