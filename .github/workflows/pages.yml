@@ -49,6 +49,8 @@ jobs:
           cp "$RUNNER_TEMP/cyd-website-copy/test_usb_installer.cjs" tools/test_usb_installer.cjs
           cp "$RUNNER_TEMP/cyd-website-copy/test_usb_migration.cjs" tools/test_usb_migration.cjs
       - run: python tools/prepare_web_installer.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: "4.0.18"

@@ -13,9 +13,10 @@ import re
 import shutil
 import subprocess
 import unittest
+from unittest.mock import patch
 import uuid
 
-from prepare_web_installer import APP, BOARD_MARKER, FACTORY, FEATURE_IMAGES, SLOT_SIZE, stage_site
+from prepare_web_installer import APP, BOARD_MARKER, FACTORY, FEATURE_IMAGES, SLOT_SIZE, latest_release, stage_site
 from board_profiles import BOARDS, HARDWARE_PROFILES
 
 
@@ -41,6 +42,28 @@ class WebInstallerTests(unittest.TestCase):
         return "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n"
                        for name, data in ((FACTORY, self.image if image is None else image),
                                           (APP, self.app if app is None else app)))
+
+    def test_release_metadata_uses_authenticated_cli_when_available(self):
+        metadata = b'{"tag_name":"v2.4.8"}'
+        with patch.dict("os.environ", {"GH_TOKEN": "test-token"}), \
+             patch("prepare_web_installer.subprocess.check_output", return_value=metadata) as cli, \
+             patch("prepare_web_installer.fetch") as download:
+            self.assertEqual(latest_release()["tag_name"], "v2.4.8")
+            cli.assert_called_once_with(["gh", "api", "repos/jeromedontdev/pocket-tank-cyd/releases/latest"])
+            download.assert_not_called()
+        with patch.dict("os.environ", {"GH_TOKEN": ""}), \
+             patch("prepare_web_installer.fetch", return_value=metadata) as download, \
+             patch("prepare_web_installer.subprocess.check_output") as cli:
+            self.assertEqual(latest_release()["tag_name"], "v2.4.8")
+            download.assert_called_once_with("https://api.github.com/repos/jeromedontdev/pocket-tank-cyd/releases/latest")
+            cli.assert_not_called()
+        with patch.dict("os.environ", {"GH_TOKEN": "test-token"}), \
+             patch("prepare_web_installer.subprocess.check_output",
+                   side_effect=subprocess.CalledProcessError(1, "gh")), \
+             patch("prepare_web_installer.fetch") as download:
+            with self.assertRaises(subprocess.CalledProcessError):
+                latest_release()
+            download.assert_not_called()
 
     def stage(self, app=None, image=None, checksums=None, version="v1.0.0"):
         stage_site(self.source, self.root / "site", version,

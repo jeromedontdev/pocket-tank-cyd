@@ -2,8 +2,10 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import urllib.request
 
 from package_cyd_release import release_version
@@ -27,6 +29,21 @@ FEATURE_IMAGES = (
     "clock-analog.png", "clock-flip.png", "clock-weather.png",
     "help.png", "settings.png", "sd-updates.png", "family-tree.png",
 )
+
+
+def fetch(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "Pocket-Tank-CYD-installer"})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        return response.read()
+
+
+def latest_release():
+    if os.environ.get("GH_TOKEN"):
+        return json.loads(subprocess.check_output(
+            ["gh", "api", f"repos/{REPOSITORY}/releases/latest"]))
+    return json.loads(fetch(f"https://api.github.com/repos/{REPOSITORY}/releases/latest"))
+
+
 def validate_images(profile, image, checksums, app):
     factory, application = f"{profile.image_prefix}-factory.bin", f"{profile.image_prefix}-app.bin"
     expected = dict(line.split("  ", 1)[::-1] for line in checksums.splitlines() if line)
@@ -134,12 +151,7 @@ def main():
                              for hardware in HARDWARE_PROFILES
                              if (args.bundles / "unified" / f"pocket-tank-unified-{hardware}-factory.bin").exists()}))
         return
-    def fetch(url):
-        request = urllib.request.Request(url, headers={"User-Agent": "Pocket-Tank-CYD-installer"})
-        with urllib.request.urlopen(request, timeout=120) as response:
-            return response.read()
-
-    release = json.loads(fetch(f"https://api.github.com/repos/{REPOSITORY}/releases/latest"))
+    release = latest_release()
     if release["draft"] or release["prerelease"]:
         raise ValueError("Web installer requires a published stable release")
     assets = {asset["name"]: asset["browser_download_url"] for asset in release["assets"]}

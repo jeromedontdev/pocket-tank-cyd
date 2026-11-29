@@ -1944,6 +1944,8 @@ For feature work, update the relevant entries in:
 - Pages uses `tools/prepare_web_installer.py` to fetch the latest stable release,
   verify checksums/board/layout/app match, then stage the site and both boards'
   app/factory images and manifests. Release workflow explicitly dispatches Pages after publication.
+  With `GH_TOKEN`, staging uses `gh api` for release metadata to avoid shared
+  unauthenticated API rate limits; asset downloads do not receive that token.
 - Wait for Pages success; verify public home/flasher/viewer/images, manifest
   version, app checksum and latest download. Keep update/factory warnings.
 - Use available GitHub tools or authenticated REST without exposing tokens.
