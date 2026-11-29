@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Tank CYD serial diagnostics</title>
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #081c25; color: #e0f2f1; }
+    main { max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.6; }
+    h1, a { color: #78e3cf; }
+    button { padding: .8rem 1.2rem; font: inherit; cursor: pointer; margin: .25rem .25rem .25rem 0; }
+    button:disabled { cursor: not-allowed; opacity: .6; }
+    textarea { box-sizing: border-box; width: 100%; height: 24rem; resize: vertical; font: .9rem monospace; }
+    .warning { border: 2px solid #ffc26f; padding: 1rem; border-radius: .5rem; }
+  </style>
+</head>
+<body>
+<main>
+  <nav><a href="./flash.html">Back to installer</a> &middot; <a href="./">Features &amp; home</a></nav>
+  <h1>Serial diagnostics</h1>
+  <p>Use desktop Chrome or Edge over HTTPS with a USB data cable. Close the installer
+    and other serial monitors before connecting. Connect, then press the board's RESET
+    button to capture its startup. Disconnect here before flashing or updating.</p>
+  <p class="warning">Logs stay in this browser; nothing is uploaded. Logs can contain
+    private network names, addresses or other personal information. Review and remove
+    sensitive information before sharing or saving them.</p>
+  <p>This read-only monitor uses 115200 baud. It sends no commands and does not
+    intentionally toggle reset or boot signals. Only the most recent 256 Ki characters
+    are retained.</p>
+  <button id="connect" type="button">Connect serial monitor</button>
+  <button id="disconnect" type="button" disabled>Disconnect</button>
+  <button id="copy" type="button" disabled>Copy log</button>
+  <button id="download" type="button" disabled>Download log</button>
+  <button id="clear" type="button" disabled>Clear log</button>
+  <p id="status" role="status" aria-live="polite">Not connected.</p>
+  <label for="log">Serial output (editable for redaction)</label>
+  <textarea id="log" spellcheck="false"></textarea>
+</main>
+<script type="module">
+  const limit = 256 * 1024;
+  const $ = id => document.getElementById(id);
+  const connect = $("connect"), disconnect = $("disconnect"), log = $("log"), status = $("status");
+  let port = null, reader = null, stopping = false;
+  const buttons = () => {
+    $("copy").disabled = $("download").disabled = $("clear").disabled = !log.value;
+  };
+  const append = text => {
+    log.value = (log.value + text).slice(-limit);
+    log.scrollTop = log.scrollHeight;
+    buttons();
+  };
+  log.addEventListener("input", () => {
+    if (log.value.length > limit) log.value = log.value.slice(-limit);
+    buttons();
+  });
+  if (!("serial" in navigator)) {
+    connect.disabled = true;
+    status.textContent = "Web Serial is unavailable. Use desktop Chrome or Edge over HTTPS.";
+  }
+  connect.addEventListener("click", async () => {
+    connect.disabled = true;
+    stopping = false;
+    let opened = false, closeFailed = false;
+    try {
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      opened = true;
+      if (!port.readable) throw new Error("The serial port has no readable stream.");
+      reader = port.readable.getReader();
+      disconnect.disabled = false;
+      status.textContent = "Connected at 115200 baud. Press RESET to capture startup.";
+      const decoder = new TextDecoder();
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        append(decoder.decode(value, { stream: true }));
+      }
+      append(decoder.decode());
+      if (!stopping) status.textContent = "Serial stream ended. Check the cable and reconnect.";
+    } catch (error) {
+      if (!stopping) {
+        status.textContent = error.name === "NotFoundError"
+          ? "No port selected. Connect again when ready."
+          : `Serial monitor stopped: ${error.message}. Close other serial tools and try again.`;
+      }
+    } finally {
+      disconnect.disabled = true;
+      if (reader) {
+        reader.releaseLock();
+        reader = null;
+      }
+      if (opened) {
+        try {
+          await port.close();
+          if (stopping) status.textContent = "Disconnected.";
+        } catch (error) {
+          closeFailed = true;
+          status.textContent = `Could not close the serial port: ${error.message}. Close this page before trying again.`;
+        }
+      }
+      port = null;
+      connect.disabled = closeFailed;
+    }
+  });
+  disconnect.addEventListener("click", async () => {
+    stopping = true;
+    disconnect.disabled = true;
+    try {
+      await reader.cancel();
+    } catch (error) {
+      stopping = false;
+      disconnect.disabled = false;
+      status.textContent = `Could not disconnect: ${error.message}`;
+    }
+  });
+  $("clear").addEventListener("click", () => { log.value = ""; buttons(); });
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(log.value);
+      status.textContent = "Log copied. Redact sensitive details before sharing.";
+    } catch (error) {
+      status.textContent = `Copy failed: ${error.message}. Select and copy the text manually.`;
+    }
+  });
+  $("download").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([log.value], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "pocket-tank-serial-log.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = "Log downloaded. Review it for sensitive details before sharing.";
+  });
+</script>
+</body>
+</html>

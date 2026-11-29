@@ -2254,6 +2254,16 @@ or save keeps the calibration screen active. A confirmed tank reset re-arms
 the logo and calibration without erasing the saved affine mapping. The
 **Touch Calibration** setting remains available later.
 
+Unreleased source fixes a first-boot calibration overrun: a fresh tank uses
+320x240, while the framebuffer holds 86,400 bytes rather than a full 153,600
+byte frame. Calibration now draws and flushes 40-row tiles before polling touch;
+the boot-calibration native test checks the allocation guard and all five
+targets at both scales. This is a plausible cause of a restart after the logo,
+not proof of the reported board's failure. That board remains untested.
+The source website includes a local-only, read-only 115200-baud serial logger
+for capturing startup after pressing RESET. Disconnect it before using the
+installer, and redact private network details before sharing a log.
+
 **Hardware validation:** physical testing identified the white/striped-screen cause: after
 an absent/failed SD card, freeing SPI3 disrupted the already-running SPI2
 LCD DMA on the tested ESP32/ESP-IDF stack. The SD failure path now logs its

@@ -47,6 +47,10 @@ async function main() {
         body: 'customElements.define("esp-web-install-button", class extends HTMLElement {});',
       }));
       await page.goto(base + "/flash.html");
+      if (fs.existsSync(path.join(root, "serial-log.html"))) {
+        await page.waitForFunction(() => !document.querySelector("#serial-diagnostics").hidden);
+        assert.equal(await page.locator("#serial-diagnostics a").getAttribute("href"), "./serial-log.html");
+      }
       assert.equal(await page.locator("#board").inputValue(), "");
       assert.equal(await page.locator("#acknowledge").isDisabled(), true);
       assert.equal(await page.locator("#update-acknowledge").isDisabled(), true);

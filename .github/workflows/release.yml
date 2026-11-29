@@ -78,6 +78,7 @@ jobs:
           node --input-type=module -e "import('./tools/test_usb_updater.mjs').then(m=>m.runTests()).then(console.log)"
           node tools/test_usb_installer.cjs
           node tools/test_usb_migration.cjs
+          node tools/test_serial_logger.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: cyd-release

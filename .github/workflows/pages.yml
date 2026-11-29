@@ -90,6 +90,7 @@ jobs:
           node tools/test_browser.cjs
           if test -f tools/test_usb_installer.cjs; then node tools/test_usb_installer.cjs; fi
           if test -f tools/test_usb_migration.cjs; then node tools/test_usb_migration.cjs; fi
+          if test -f _site/serial-log.html && test -f tools/test_serial_logger.cjs; then POCKET_TANK_WEB_ROOT=_site node tools/test_serial_logger.cjs; fi
       - name: Reject deployment if latest stable release changed during the build
         env:
           GH_TOKEN: ${{ github.token }}

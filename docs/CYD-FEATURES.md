@@ -499,6 +499,13 @@ logo used by this website, then starts five-point touch calibration. The
 calibration is saved only after validation; **Settings > Touch Calibration**
 remains available for later adjustments.
 
+Unreleased source renders first-boot calibration in bounded tiles, fixing a
+320x240 framebuffer overrun. It also adds a read-only 115200-baud serial logger
+linked from the installer when available. Connect and press RESET to capture
+startup; disconnect before flashing. Logs stay local and may contain private
+network information, so redact them before sharing. Neither change has been
+tested on the reported two-USB board.
+
 **2.3.5 menu cleanup:** use **Settings > Device >
 Firmware Updates** for both SD and GitHub Wi-Fi updates (called **SD Updates**
 in 2.3.4 and older). **Screenshot to SD** is only under Device; its old

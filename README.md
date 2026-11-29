@@ -26,6 +26,13 @@ On the first boot of a firmware image, the device shows the website's aquarium
 logo and then calibrates touch; the existing **Touch Calibration** setting
 remains available for later adjustment.
 
+Unreleased source fixes a first-boot calibration framebuffer overrun at the
+320x240 scale, which could cause a restart after the logo. The affected
+two-USB board has not been tested; other display, power or touch faults remain
+possible. The source also adds a read-only browser serial logger, available
+from the installer once included in a published release. Logs remain local;
+review them for private information before sharing.
+
 **Take the illustrated tour:** [CYD features and screenshots](docs/CYD-FEATURES.md)
 covers named tanks, the bank, inherited fish, mini-games,
 decorations, fish-care upgrades, optional stories and weather,

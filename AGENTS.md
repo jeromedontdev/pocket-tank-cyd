@@ -1446,6 +1446,9 @@ old bullets only as history and evidence.
   validated touch calibration before normal aquarium use. A confirmed tank
   reset re-arms both; successful calibration is saved alongside the affine
   mapping, and the Settings calibration control remains available afterward.
+- First-boot calibration renders in 40-row tiles: the fresh 320x240 tank does
+  not fit a full frame in the 86,400-byte framebuffer. Keep the allocation
+  guard and both-scale target tests in `tools/test_cyd_touch_defaults.py`.
 - This is a quiet, local, rules-based aquarium. Wi-Fi is optional for normal
   care; time/weather may use it. Keep new games/stories optional.
 - Preserve fish identities, genetics, family, Bank, aquariums, settings, and

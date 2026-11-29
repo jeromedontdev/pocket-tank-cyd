@@ -76,6 +76,64 @@ int main(void) {
 }
 """
 
+BOOT_FRAME_HARNESS = r"""
+#undef NDEBUG
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "memory_plan.h"
+int TANK_W, TANK_H;
+static int top, height;
+static int s_cal_target;
+static const float s_cal_targets[5][2] = {{30,30},{209,30},{30,149},{209,149},{120,90}};
+static uint16_t *screen, *buffer;
+static int render_tile_top(void) { return top; }
+static int render_tile_bottom(void) { return height ? top + height : TANK_H; }
+static void render_tile(int y, int h) { top = y; height = h; }
+static void render_region(int left, int width) { assert(!left && !width); }
+static void render_text(uint16_t *fb, int stride, int x, int y, int size, int color, const char *text) {
+    (void)fb; (void)stride; (void)x; (void)y; (void)size; (void)color; (void)text;
+}
+static void display_port_flush(uint16_t *fb) {
+    assert(fb == buffer && height > 0 && height <= PLAN_PIPELINE_ROWS);
+    assert(TANK_W * height * (int)sizeof *fb <= PLAN_FB_BYTES);
+    memcpy(screen + top * TANK_W, fb, (size_t)TANK_W * height * sizeof *fb);
+}
+"""
+
+BOOT_FRAME_TEST = r"""
+int main(void) {
+    const size_t guard = 320 * 240 * sizeof(uint16_t);
+    unsigned char *storage = malloc(PLAN_FB_BYTES + guard);
+    assert(storage);
+    buffer = (uint16_t *)storage;
+    for (int scale = 0; scale < 2; scale++) {
+        TANK_W = scale ? 320 : 240;
+        TANK_H = scale ? 240 : 180;
+        screen = calloc((size_t)TANK_W * TANK_H, sizeof *screen);
+        assert(screen);
+        for (s_cal_target = 0; s_cal_target < 5; s_cal_target++) {
+            memset(storage, 0xa5, PLAN_FB_BYTES + guard);
+            render_boot_calibration_frame(buffer);
+            assert(top == 0 && height == 0);
+            for (size_t i = PLAN_FB_BYTES; i < PLAN_FB_BYTES + guard; i++)
+                assert(storage[i] == 0xa5);
+            int x = (int)(s_cal_targets[s_cal_target][0] * TANK_W / 240);
+            int y = (int)(s_cal_targets[s_cal_target][1] * TANK_H / 180);
+            for (int d = -8; d <= 8; d++) {
+                assert(screen[y * TANK_W + x + d] == 0xffff);
+                assert(screen[(y + d) * TANK_W + x] == 0xffff);
+            }
+        }
+        free(screen);
+    }
+    free(storage);
+    puts("PASS: first-boot calibration fits the real framebuffer and draws every target at both scales");
+}
+"""
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -105,6 +163,18 @@ def main():
                                           "-I" + str(Path(__file__).resolve().parent.parent / "common"), str(test), "-o",
                                           str(executable)], check=True)
                 subprocess.run([str(executable)], check=True)
+        main_source = (Path(__file__).resolve().parent.parent / "firmware" / "main" / "main.c").read_text()
+        start = source.index("void touch_port_render_calibration(")
+        calibration = source[start:source.index("\n}", start) + 2]
+        start = main_source.index("static void render_boot_calibration_frame(")
+        frame = main_source[start:main_source.index("\n}", start) + 2]
+        test.write_text(BOOT_FRAME_HARNESS + calibration + frame + BOOT_FRAME_TEST)
+        executable = folder / "boot-calibration.exe"
+        subprocess.run(command + ["-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+                                  "-I", str(Path(__file__).resolve().parent.parent / "firmware" / "main"),
+                                  "-I", str(Path(__file__).resolve().parent.parent / "common"),
+                                  str(test), "-o", str(executable)], check=True)
+        subprocess.run([str(executable)], check=True)
 
 
 if __name__ == "__main__":

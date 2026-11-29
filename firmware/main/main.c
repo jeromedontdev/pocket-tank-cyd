@@ -1004,6 +1004,16 @@ static bool reserve_tank_scratch(void) {
     render_set_mask_scratch(masks);
     return true;
 }
+static void render_boot_calibration_frame(uint16_t *pixels) {
+    render_region(0, 0);
+    for (int y = 0; y < TANK_H; y += PLAN_PIPELINE_ROWS) {
+        int height = TANK_H - y < PLAN_PIPELINE_ROWS ? TANK_H - y : PLAN_PIPELINE_ROWS;
+        render_tile(y, height);
+        touch_port_render_calibration(pixels, TANK_W);
+        display_port_flush(pixels);
+    }
+    render_tile(0, 0);
+}
 void app_main(void) {
     ESP_LOGI(TAG, "pocket-tank v%s %s (build %s) for %s boot%s", PT_RELEASE, PT_RELEASE_STAGE, version_port_string(), PT_BOARD,
              esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT0 || esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT1 ? " (woken by button)" : "");
@@ -1118,10 +1128,7 @@ void app_main(void) {
     if (!network_mode && fb[0] && touch_ready && boot_calibration_due && boot_app) {
         touch_port_boot_calibration_start(boot_app->app_elf_sha256);
         while (touch_port_calibrating()) {
-            render_tile(0, 0);
-            render_region(0, 0);
-            touch_port_render_calibration(fb[0], TANK_W);
-            display_port_flush(fb[0]);
+            render_boot_calibration_frame(fb[0]);
             touch_port_poll(&tank);
             vTaskDelay(pdMS_TO_TICKS(20));
         }

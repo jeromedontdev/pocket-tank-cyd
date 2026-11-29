@@ -129,6 +129,8 @@
   </esp-web-install-button>
   </section>
   <h2>Connection trouble?</h2>
+  <p id="serial-diagnostics" hidden><a href="./serial-log.html">Open the read-only serial diagnostics logger</a>.
+    Disconnect the logger before installing or updating firmware.</p>
   <p>Try another data cable or USB port, and install the USB serial driver appropriate
     to your board if no port appears. If connecting stalls, hold BOOT, briefly press
     RESET, then release BOOT once flashing connects <strong>for factory installation only</strong>.
@@ -148,6 +150,14 @@
 <script type="module" src="./usb-update.mjs"></script>
 <script type="module">
   import { boardProfile } from "./board-profiles.mjs";
+  const diagnostics = document.querySelector("#serial-diagnostics");
+  fetch("./serial-log.html", { method: "HEAD" }).then(response => {
+    if (!response.ok) diagnostics.textContent = "Serial diagnostics are not available in this site release.";
+    diagnostics.hidden = false;
+  }).catch(() => {
+    diagnostics.textContent = "Could not check whether serial diagnostics are available.";
+    diagnostics.hidden = false;
+  });
   const status = document.querySelector("#status");
   const acknowledge = document.querySelector("#acknowledge");
   const installer = document.querySelector("esp-web-install-button");
